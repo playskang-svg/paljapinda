@@ -1,0 +1,93 @@
+// 공통 틀(head, 머리, 꼬리)과 작은 도구
+import { BRAND } from '../src/brand.js';
+
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const abs = p => BRAND.origin + p;
+export const ld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
+
+const NAV = [['/saju/', '무료 사주'], ['/manse/', '만세력'], ['/gunghap/', '궁합'], ['/2027/', '2027 운세'], ['/wealth/', '재물'], ['/ilju/', '일주 사전'], ['/mbti/', 'MBTI'], ['/guide/', '가이드']];
+export const ORG = { '@type': 'Organization', '@id': abs('/#org'), name: BRAND.name, url: abs('/'), logo: abs('/icon-512.png'), description: BRAND.desc, email: BRAND.biz.email, sameAs: ['https://saju.pinda.kr/', 'https://pinda.kr/'] };
+
+export const crumbs = list => ({ html: `<nav class="crumb wrap" aria-label="현재 위치">${list.map((c, i) => i < list.length - 1 ? `<a href="${c[0]}">${esc(c[1])}</a> › ` : `<span>${esc(c[1])}</span>`).join('')}</nav>`,
+  ld: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c[1], item: abs(c[0]) })) } });
+export const faqLd = faqs => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
+export const faqHtml = (faqs, open = 0) => `<div class="faq">${faqs.map((f, i) => `<details${i < open ? ' open' : ''}><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>`;
+
+export function page({ path, title, desc, body, og = '/og/default.jpg', jsonld = [], noindex = false, type = 'website', scripts = true, extraHead = '' }) {
+  const url = abs(path), nav = NAV.map(([h, t]) => `<a href="${h}"${path.startsWith(h) ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('');
+  return `<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+${noindex ? '<meta name="robots" content="noindex,follow">' : `<link rel="canonical" href="${url}">\n<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">`}
+<meta property="og:type" content="${type}">
+<meta property="og:site_name" content="${BRAND.name}">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="${url}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="${abs(og)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FBF8F2">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="${BRAND.name} 가이드" href="/rss.xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap">
+<link rel="stylesheet" href="/css/site.css?v=__V__">
+${extraHead}${jsonld.map(ld).join('\n')}
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="/" aria-label="${BRAND.name} 홈"><i>八</i>${BRAND.name}</a>
+<button class="nav-toggle" aria-label="메뉴 열기" aria-expanded="false">☰</button>
+<nav class="nav" aria-label="주 메뉴">${nav}<a class="my" href="/my/">내 리포트</a></nav>
+</div></header>
+<main>
+${body}
+</main>
+<footer class="foot"><div class="wrap">
+<div class="foot-grid">
+<div><a class="brand" href="/" style="color:#fff"><i>八</i>${BRAND.name}</a><p style="margin-top:10px">${BRAND.slogan}.<br>사주와 MBTI로 읽는 나 사용설명서.</p><p data-today></p></div>
+<div><h4>무료 도구</h4><ul><li><a href="/saju/">무료 사주 × MBTI</a></li><li><a href="/manse/">만세력 조회</a></li><li><a href="/gunghap/">궁합</a></li><li><a href="/tti/">내 띠 계산기</a></li><li><a href="/2027/">2027 정미년 운세</a></li><li><a href="/wealth/">재물 체질</a></li></ul></div>
+<div><h4>읽을거리</h4><ul><li><a href="/ilju/">60갑자 일주 사전</a></li><li><a href="/mbti/">MBTI × 사주</a></li><li><a href="/guide/">가이드 글</a></li><li><a href="/guide/2027-sinnyeon-unse/">2027 신년운세</a></li><li><a href="/sample/">샘플 리포트</a></li></ul></div>
+<div><h4>안내</h4><ul><li><a href="/about/">소개와 계산 기준</a></li><li><a href="/pricing/">가격</a></li><li><a href="/faq/">자주 묻는 질문</a></li><li><a href="/terms/">이용약관</a></li><li><a href="/privacy/">개인정보처리방침</a></li><li><a href="/refund/">환불 안내</a></li></ul></div>
+</div>
+<p class="biz">상호 ${BRAND.biz.name} · 대표 ${BRAND.biz.ceo} · 사업자등록번호 ${BRAND.biz.regNo}<br>주소 ${BRAND.biz.address}<br>문의 ${BRAND.biz.email} · 카카오톡 ${BRAND.biz.kakao}<br>함께 운영하는 서비스: <a href="https://saju.pinda.kr/" rel="noopener">사주핀다 AI</a> · <a href="https://insang.pinda.kr/" rel="noopener">인생핀다 사주</a> · <a href="https://taro.pinda.kr/" rel="noopener">타로핀다</a><br>사주와 MBTI 풀이는 자기이해를 돕는 참고 콘텐츠이며 의료·법률·투자 조언이 아니에요. © 2026 ${BRAND.name}</p>
+</div></footer>
+${scripts ? '<script src="/js/data.js?v=__V__" defer></script>\n<script src="/js/palja.js?v=__V__" defer></script>' : ''}
+</body>
+</html>`;
+}
+
+// 가이드 글용 마크다운: ##, ###, 문단, 목록, 표, 인용, 굵게, 링크
+const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[([^\]]+)\]\((\/[^)\s]*|https:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
+export function renderMd(mdText, toc = []) {
+  const out = []; let para = [], list = null, table = null, n = 0;
+  const flush = () => {
+    if (para.length) { out.push('<p>' + para.map(inline).join(' ') + '</p>'); para = []; }
+    if (list) { out.push(`<${list.t}>` + list.items.map(x => '<li>' + inline(x) + '</li>').join('') + `</${list.t}>`); list = null; }
+    if (table) { const [h, ...rows] = table; out.push('<div class="tbl-wrap"><table><thead><tr>' + h.map(c => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(c => `<td>${inline(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>'); table = null; }
+  };
+  for (const raw of String(mdText || '').replace(/^\uFEFF/, '').split(/\r?\n/)) {
+    const l = raw.trim(); let m;
+    if (!l) { flush(); continue; }
+    if (/^\|.*\|$/.test(l)) { if (para.length || list) flush(); const cells = l.slice(1, -1).split('|').map(c => c.trim()); if (cells.every(c => /^:?-{2,}:?$/.test(c))) continue; (table ||= []).push(cells); continue; }
+    if (table) flush();
+    if ((m = l.match(/^(#{1,4})\s+(.*)$/))) { flush(); const lv = Math.min(4, Math.max(2, m[1].length)); let id = ''; if (lv === 2) { id = `s${++n}`; toc.push({ id, text: m[2].replace(/\*\*/g, '') }); } out.push(`<h${lv}${id ? ` id="${id}"` : ''}>${inline(m[2])}</h${lv}>`); }
+    else if ((m = l.match(/^[-*]\s+(.*)$/))) { if (para.length || (list && list.t !== 'ul')) flush(); (list ||= { t: 'ul', items: [] }).items.push(m[1]); }
+    else if ((m = l.match(/^\d+[.)]\s+(.*)$/))) { if (para.length || (list && list.t !== 'ol')) flush(); (list ||= { t: 'ol', items: [] }).items.push(m[1]); }
+    else if ((m = l.match(/^>\s?(.*)$/))) { flush(); out.push('<blockquote>' + inline(m[1]) + '</blockquote>'); }
+    else { if (list) flush(); para.push(l); }
+  }
+  flush();
+  return out.join('\n');
+}

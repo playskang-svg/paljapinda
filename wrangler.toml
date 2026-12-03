@@ -1,0 +1,37 @@
+# 팔자핀다 (palja.pinda.kr). 배포: npm run deploy (= node build.mjs && wrangler deploy)
+# 비밀값은 여기 넣지 말고 wrangler secret put 이름 / 로컬은 .dev.vars
+# 필요한 비밀값: ANTHROPIC_API_KEY, ASK_SECRET, REPORT_TEST_KEY, PAYAPP_USER_ID, PAYAPP_LINK_KEY, PAYAPP_LINK_VAL
+name = "paljapinda"
+main = "src/worker.js"
+compatibility_date = "2026-09-01"
+compatibility_flags = ["nodejs_compat"]
+routes = [{ pattern = "palja.pinda.kr", custom_domain = true }]
+
+# 천문연 기준표 범위(1920~2028)만 받으므로 범위 밖 절기 라이브러리는 빈 자리로 바꿔 묶는다
+[alias]
+"lunar-javascript" = "./src/engine/lunar-stub.js"
+
+# 정적 페이지는 Worker 를 거치지 않고 바로 나간다. 결제·리포트 API 만 Worker 가 받는다.
+[assets]
+directory = "public"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"
+run_worker_first = ["/api/*", "/pay/*"]
+
+# 결제 스위치: "1" 이면 PayApp 결제를 받는다. "0" 이면 구매 버튼이 준비 중으로 나온다(테스트 열쇠로는 열림)
+[vars]
+PAYMENT_ENABLED = "1"
+REPORT_MODEL = "claude-sonnet-5-5"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "paljapinda"
+database_id = "dbdcbc0f-3737-494d-b203-bae79cbb3dd3"
+
+# 홍콩 등 Anthropic 미지원 지역에서 Claude 호출이 막히는 걸 피하려고 서울 근처에서 실행(다른 핀다 사이트와 같음)
+[placement]
+region = "gcp:asia-northeast3"
+
+[observability]
+enabled = true

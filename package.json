@@ -1,0 +1,1 @@
+{"name":"paljapinda","private":true,"type":"module","scripts":{"build":"node build.mjs","dev":"wrangler dev","deploy":"node build.mjs && wrangler deploy"},"dependencies":{"esbuild":"^0.28.2","lunar-javascript":"^1.7.8"}}

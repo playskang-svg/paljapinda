@@ -1,0 +1,9 @@
+# 팔자핀다: 검색 엔진과 AI 검색·인용 봇을 모두 환영해요
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /report/
+Disallow: /my/
+Disallow: /pay/
+
+Sitemap: https://palja.pinda.kr/sitemap.xml
