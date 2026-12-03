@@ -13,7 +13,7 @@ export const crumbs = list => ({ html: `<nav class="crumb wrap" aria-label="현�
 export const faqLd = faqs => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
 export const faqHtml = (faqs, open = 0) => `<div class="faq">${faqs.map((f, i) => `<details${i < open ? ' open' : ''}><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>`;
 
-export function page({ path, title, desc, body, og = '/og/default.jpg', jsonld = [], noindex = false, type = 'website', scripts = true, extraHead = '' }) {
+export function page({ path, title, desc, body, og = '/og/default.jpg', jsonld = [], noindex = false, type = 'website', scripts = true, data = false, extraHead = '' }) {
   const url = abs(path), nav = NAV.map(([h, t]) => `<a href="${h}"${path.startsWith(h) ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('');
   return `<!doctype html>
 <html lang="ko">
@@ -34,6 +34,7 @@ ${noindex ? '<meta name="robots" content="noindex,follow">' : `<link rel="canoni
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FBF8F2">
+<meta name="msvalidate.01" content="86415BFFA0E8468FBD1D2BF2EEAB94C2">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -63,7 +64,7 @@ ${body}
 </div>
 <p class="biz">상호 ${BRAND.biz.name} · 대표 ${BRAND.biz.ceo} · 사업자등록번호 ${BRAND.biz.regNo}<br>주소 ${BRAND.biz.address}<br>문의 ${BRAND.biz.email} · 카카오톡 ${BRAND.biz.kakao}<br>함께 운영하는 서비스: <a href="https://saju.pinda.kr/" rel="noopener">사주핀다 AI</a> · <a href="https://insang.pinda.kr/" rel="noopener">인생핀다 사주</a> · <a href="https://taro.pinda.kr/" rel="noopener">타로핀다</a><br>사주와 MBTI 풀이는 자기이해를 돕는 참고 콘텐츠이며 의료·법률·투자 조언이 아니에요. © 2026 ${BRAND.name}</p>
 </div></footer>
-${scripts ? '<script src="/js/data.js?v=__V__" defer></script>\n<script src="/js/palja.js?v=__V__" defer></script>' : ''}
+${scripts ? (data ? '<script src="/js/data.js?v=__V__" defer></script>\n' : '') + '<script src="/js/palja.js?v=__V__" defer></script>' : ''}
 </body>
 </html>`;
 }

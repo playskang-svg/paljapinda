@@ -123,9 +123,9 @@ export function home(ctx) {
     jsonld: [{ '@context': 'https://schema.org', '@graph': [{ '@type': 'WebSite', '@id': abs('/#site'), url: abs('/'), name: BRAND.name, alternateName: ['팔자핀다 사주', 'palja.pinda.kr'], description: BRAND.desc, inLanguage: 'ko', publisher: { '@id': abs('/#org') } }, ORG] }, faqLd(faqs)] });
 }
 
-const toolPage = ({ path, title, desc, h1, lead, appName, name, sections, faqs, extraLd = [], kicker = '무료 도구' }) => {
+const toolPage = ({ path, title, desc, h1, lead, appName, name, sections, faqs, extraLd = [], kicker = '무료 도구', data = false }) => {
   const cr = crumbs([['/', '홈'], [path, name]]);
-  return page({ path, title, desc, body: `${cr.html}
+  return page({ path, title, desc, data, body: `${cr.html}
 <section class="page-head"><div class="narrow"><p class="kicker">${kicker}</p><h1>${h1}</h1><p class="lead">${lead}</p></div></section>
 <section style="padding:18px 0 10px"><div class="wrap" id="form">${app(appName)}</div></section>
 <section class="blk"><div class="narrow prose">${sections}</div></section>
@@ -133,7 +133,7 @@ const toolPage = ({ path, title, desc, h1, lead, appName, name, sections, faqs, 
     jsonld: [cr.ld, toolLd(name, path, desc), faqLd(faqs), ...extraLd] });
 };
 
-export const saju = () => toolPage({ path: '/saju/', name: '무료 사주 × MBTI', appName: 'saju',
+export const saju = () => toolPage({ path: '/saju/', name: '무료 사주 × MBTI', appName: 'saju', data: true,
   title: '무료 사주풀이 × MBTI | 생년월일만 넣으면 바로 보는 사용설명서', desc: '가입과 이메일 없이 생년월일만 넣으면 만세력, 오행, 십성, 대운, 2027년 흐름과 MBTI 조합 풀이가 바로 나오는 무료 사주예요.',
   h1: '무료 사주 × MBTI 사용설명서', lead: '왜 나는 항상 이럴까. 타고난 여덟 글자와 지금의 MBTI를 겹쳐 읽어 드려요. 입력하면 이 화면에서 바로 결과가 나와요.',
   sections: `<h2 id="what">무료 결과에 들어 있는 것</h2>
