@@ -274,6 +274,7 @@ function appInline(root) {   // 가이드 글 중간: 생년월일만 넣고 도
   f.addEventListener('submit', e => { e.preventDefault(); const d = f.elements.date.value.replace(/\D/g, ''); location.href = `/${to}/` + (d.length === 8 ? `#b=${d}&t=x` : ''); });
 }
 function common() {
+  document.addEventListener('focusin', e => { if (e.target.matches?.('input[name=date],input[name=clock]') && e.target.value) setTimeout(() => e.target.select(), 0); });
   const t = $('.nav-toggle'), n = $('.nav');
   if (t && n) t.addEventListener('click', () => { const on = n.classList.toggle('open'); t.setAttribute('aria-expanded', on); });
   document.addEventListener('click', e => { const b = e.target.closest('[data-buy-static]'); if (b) { e.preventDefault(); const me = recall(); if (me && toInput(me)) openBuy(b.dataset.buyStatic, toInput(me)); else { toast('먼저 생년월일을 입력해 주세요'); location.href = (b.dataset.buyStatic === 'money' ? '/wealth/' : b.dataset.buyStatic === 'pair' ? '/gunghap/' : b.dataset.buyStatic === 'y27' ? '/2027/' : '/saju/') + '#form'; } } });
