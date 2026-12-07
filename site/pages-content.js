@@ -1,6 +1,19 @@
 // 일주 사전 60, MBTI 16, 가이드 글
 import { BRAND, planById, won } from '../src/brand.js';
-import { page, esc, abs, crumbs, faqLd, faqHtml, renderMd } from './layout.js';
+import { page, esc, abs, crumbs, faqLd, faqHtml, renderMd, fam } from './layout.js';
+
+// 가이드 글 끝에 붙는 패밀리 연결(글 주제에 맞는 것 하나만)
+const TTI_KO = { rat: '쥐', ox: '소', tiger: '호랑이', rabbit: '토끼', dragon: '용', snake: '뱀', horse: '말', sheep: '양', monkey: '원숭이', rooster: '닭', dog: '개', pig: '돼지' };
+const SJ = 'https://saju.pinda.kr';
+function guideFamily(slug) {
+  let m;
+  if ((m = slug.match(/^2027-([a-z]+)-tti-unse$/)) && TTI_KO[m[1]]) return `띠와 생일로 보는 전통 토정비결도 궁금하다면 ${fam('saju', `${SJ}/tojeong/2027/${m[1]}`, `2027 ${TTI_KO[m[1]]}띠 토정비결`, 'guide')}에서 월별로 읽어 볼 수 있어요.`;
+  if (/^(2027-sinnyeon-unse|2027-tojeong-vs-saju|2027-samjae-tti|1967-yangtti-hwangap-2027)$/.test(slug)) return `사주와 다른 방식으로 한 해를 보고 싶다면 사주핀다AI의 ${fam('saju', `${SJ}/tojeong/2027`, '2027 토정비결', 'guide')}도 함께 비교해 보세요.`;
+  if (slug === 'tti-gunghap-pyo') return `두 사람 사이에서 막히는 지점이 따로 있다면 ${fam('saju', `${SJ}/t/gunghap`, 'AI 궁합 선생님', 'guide')}에게 상황을 적고 이어서 물어볼 수 있어요.`;
+  if (slug === 'jaemulun-saju-boneun-beop') return `내 사주로 돈 흐름을 구체적으로 물어보고 싶다면 ${fam('saju', `${SJ}/t/money`, 'AI 재물운 선생님', 'guide')}과 1:1로 이야기할 수 있어요.`;
+  if (/^(manseryeok-boneun-beop|daeun-boneun-beop)$/.test(slug)) return `만세력과 대운표를 매일 열어 본다면 앱처럼 쓰는 ${fam('insang', 'https://insang.pinda.kr/', '인생핀다', 'guide')}가 편해요. 오늘의 운세도 같이 나와요.`;
+  return `풀이를 읽고 내 상황에 맞춰 더 묻고 싶다면 ${fam('saju', `${SJ}/t`, 'AI 사주 선생님', 'guide')}에게 이어서 물어볼 수 있어요.`;
+}
 import { GAN, ZHI, GK, ZK, EL, STEM_IMG, ANIMALS, STEM_ID, sipsin, groupOf, branchRel, stemHap, stemChung, GROUP_WORD, MBTI_TYPES } from '../src/core/saju.js';
 
 const UPDATED = '2026-12-03';
@@ -76,6 +89,7 @@ export function iljuPage(c, ctx) {
 <h2 id="more">함께 보면 좋은 일주</h2>
 <p>같은 ${c.stem}${EL[ST_EL[s]]} 일간: ${ctx.ilju.filter(x => x.si === s && x.id !== c.id).map(link).join(' · ')}</p>
 <p>60갑자 앞뒤: ${link(by((c.index + 59) % 60))} ← ${c.ko}일주 → ${link(by((c.index + 1) % 60))}</p>
+<p class="fam-next">같은 ${c.ko}일주를 일러스트 도감으로 보고 싶다면 사주핀다AI의 ${fam('saju', `${SJ}/ilju/${c.id}`, `${c.ko}일주 도감`, 'ilju')}도 함께 읽어 보세요. 내 일주를 두고 궁금한 점은 AI 선생님에게 바로 물어볼 수 있어요.</p>
 </div></section></article>`;
   return page({ path, type: 'article', og: `/og/ilju-${c.id}.jpg`, title: `${c.ko}일주 성격, 궁합, 2027년 운세 | MBTI별 차이까지`, desc: `${c.ko}일주(${c.ganji})는 ${c.stem}${EL[ST_EL[s]]} 일간이 ${c.branch}${c.branchElement} 위에 앉은 일주예요. 일지 ${m.brSip}, 12운성 ${m.un}. 사용설명서, 잘 맞는 일주, 2027년 흐름, MBTI 16유형별 차이를 정리했어요.`, body,
     jsonld: [cr.ld, faqLd(faqs), { '@context': 'https://schema.org', '@type': 'Article', headline: `${c.ko}일주 성격과 궁합, 사용설명서`, image: abs(`/img/ilju/${c.id}.webp`), datePublished: UPDATED, dateModified: UPDATED, author: { '@type': 'Organization', name: '팔자핀다 편집팀', url: abs('/about/') }, publisher: { '@id': abs('/#org') }, mainEntityOfPage: abs(path) }] });
@@ -145,6 +159,7 @@ ${a.hasOg ? `<img class="a-hero" src="/og/guide-${a.slug}.jpg" alt="${esc(a.titl
 <nav class="a-toc" aria-label="목차"><b>목차</b><ol>${toc.map(x => `<li><a href="#${x.id}">${esc(x.text)}</a></li>`).join('')}</ol></nav>
 <div class="prose">${html}</div>
 <div class="cta-box"><h3>${esc(cta[1])}</h3><p>가입도 이메일도 없이 바로 결과가 나와요.</p><a class="btn btn-primary" href="${cta[3]}">${esc(cta[4])} 열기</a></div>
+<p class="fam-next">${guideFamily(a.slug)}</p>
 ${a.faq?.length ? `<h2 style="font-size:25px;margin:40px 0 16px">자주 묻는 질문</h2>${faqHtml(a.faq)}` : ''}
 <p class="hint" style="margin-top:22px">이 글은 AI의 도움을 받아 작성했고, 절기 시각과 간지는 팔자핀다 만세력 엔진의 계산값과 대조했어요. 사주 풀이는 참고 콘텐츠이며 결과를 보장하지 않아요.</p>
 <h2 style="font-size:25px;margin:44px 0 16px">이어서 읽기</h2></article>

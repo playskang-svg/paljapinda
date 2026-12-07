@@ -6,7 +6,20 @@ export const abs = p => BRAND.origin + p;
 export const ld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 
 const NAV = [['/saju/', '무료 사주'], ['/manse/', '만세력'], ['/gunghap/', '궁합'], ['/2027/', '2027 운세'], ['/wealth/', '재물'], ['/ilju/', '일주 사전'], ['/mbti/', 'MBTI'], ['/guide/', '가이드']];
-export const ORG = { '@type': 'Organization', '@id': abs('/#org'), name: BRAND.name, url: abs('/'), logo: abs('/icon-512.png'), description: BRAND.desc, email: BRAND.biz.email, sameAs: ['https://saju.pinda.kr/', 'https://pinda.kr/'] };
+export const ORG = { '@type': 'Organization', '@id': abs('/#org'), name: BRAND.name, url: abs('/'), logo: abs('/icon-512.png'), description: BRAND.desc, email: BRAND.biz.email, sameAs: ['https://fortune.pinda.kr/', 'https://saju.pinda.kr/', 'https://insang.pinda.kr/', 'https://taro.pinda.kr/', 'https://pinda.kr/'] };
+
+// 핀다 운세 패밀리: 사이트끼리 서로 잇는 링크. data-family 로 클릭을 GA4 family_click 이벤트로 남긴다.
+export const FAMILY = [
+  ['fortune', 'https://fortune.pinda.kr/', '운세핀다', '어디서 볼지 고르는 운세 모음'],
+  ['palja', 'https://palja.pinda.kr/', '팔자핀다', '사주×MBTI 무료 풀이·2027 신년운세'],
+  ['saju', 'https://saju.pinda.kr/', '사주핀다AI', 'AI 사주 선생님 1:1 상담·심화 풀이'],
+  ['insang', 'https://insang.pinda.kr/', '인생핀다', '만세력·대운표·오늘의 운세 앱'],
+  ['taro', 'https://taro.pinda.kr/', '타로핀다', '고민을 떠올리며 고르는 타로'],
+];
+export const fam = (to, href, text, place = 'body') => `<a href="${href}" data-family="${to}" data-place="${place}" rel="noopener">${text}</a>`;
+const ANALYTICS = `<script async src="https://www.googletagmanager.com/gtag/js?id=G-V0SNJ0D0Y9"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-V0SNJ0D0Y9');</script><script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zc1l5z2vah");</script>`;
+const FAMILY_TRACK = `<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-family]');if(a&&window.gtag)gtag('event','family_click',{to:a.dataset.family,from:'palja',placement:a.dataset.place||'body',transport_type:'beacon'})});</script>`;
+const familyBlock = () => `<div class="family"><h4>핀다 운세 패밀리</h4><ul>${FAMILY.map(([id, href, name, role]) => id === 'palja' ? `<li class="on"><b>${name}</b><span>${role}</span></li>` : `<li><a href="${href}" data-family="${id}" data-place="footer" rel="noopener"><b>${name}</b><span>${role}</span></a></li>`).join('')}</ul></div>`;
 
 export const crumbs = list => ({ html: `<nav class="crumb wrap" aria-label="현재 위치">${list.map((c, i) => i < list.length - 1 ? `<a href="${c[0]}">${esc(c[1])}</a> › ` : `<span>${esc(c[1])}</span>`).join('')}</nav>`,
   ld: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c[1], item: abs(c[0]) })) } });
@@ -44,6 +57,7 @@ ${noindex ? '<meta name="robots" content="noindex,follow">' : `<link rel="canoni
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap">
 <link rel="stylesheet" href="/css/site.css?v=__V__">
+${ANALYTICS}
 ${extraHead}${jsonld.map(ld).join('\n')}
 </head>
 <body>
@@ -62,8 +76,10 @@ ${body}
 <div><h4>읽을거리</h4><ul><li><a href="/ilju/">60갑자 일주 사전</a></li><li><a href="/mbti/">MBTI × 사주</a></li><li><a href="/guide/">가이드 글</a></li><li><a href="/guide/2027-sinnyeon-unse/">2027 신년운세</a></li><li><a href="/sample/">샘플 리포트</a></li></ul></div>
 <div><h4>안내</h4><ul><li><a href="/about/">소개와 계산 기준</a></li><li><a href="/pricing/">가격</a></li><li><a href="/faq/">자주 묻는 질문</a></li><li><a href="/terms/">이용약관</a></li><li><a href="/privacy/">개인정보처리방침</a></li><li><a href="/refund/">환불 안내</a></li></ul></div>
 </div>
-<p class="biz">상호 ${BRAND.biz.name} · 대표 ${BRAND.biz.ceo} · 사업자등록번호 ${BRAND.biz.regNo}<br>주소 ${BRAND.biz.address}<br>문의 ${BRAND.biz.email} · 카카오톡 ${BRAND.biz.kakao}<br>함께 운영하는 서비스: <a href="https://saju.pinda.kr/" rel="noopener">사주핀다 AI</a> · <a href="https://insang.pinda.kr/" rel="noopener">인생핀다 사주</a> · <a href="https://taro.pinda.kr/" rel="noopener">타로핀다</a><br>사주와 MBTI 풀이는 자기이해를 돕는 참고 콘텐츠이며 의료·법률·투자 조언이 아니에요. © 2026 ${BRAND.name}</p>
+${familyBlock()}
+<p class="biz">상호 ${BRAND.biz.name} · 대표 ${BRAND.biz.ceo} · 사업자등록번호 ${BRAND.biz.regNo}<br>주소 ${BRAND.biz.address}<br>문의 ${BRAND.biz.email} · 카카오톡 ${BRAND.biz.kakao}<br>사주와 MBTI 풀이는 자기이해를 돕는 참고 콘텐츠이며 의료·법률·투자 조언이 아니에요. © 2026 ${BRAND.name}</p>
 </div></footer>
+${FAMILY_TRACK}
 ${scripts ? (data ? '<script src="/js/data.js?v=__V__" defer></script>\n' : '') + '<script src="/js/palja.js?v=__V__" defer></script>' : ''}
 </body>
 </html>`;

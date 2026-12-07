@@ -92,6 +92,7 @@ function resultHTML(c) {
   ${sec('y2027', '2027 정미년 미리보기', `올해의 주제는 "${yf.flow.theme}"`, `<p class="note-line">2027년의 천간 정(丁)은 나에게 <b>${yf.flow.stemSip}</b>, 지지 미(未)는 <b>${yf.flow.brSip}</b>이에요. ${yf.flow.themeText}.${yf.flow.marks.length ? ' 올해는 ' + yf.flow.marks.join(', ') + ' 관계도 함께 들어요.' : ''}</p>` + flowChart(yf) + flowList(yf, 3) + `<div class="cta-row"><button class="btn btn-dark" data-buy="y27">열두 달 전체 풀이 열기 · ${won(planById('y27').price)}</button><a class="link" href="/2027/">2027 리포트 자세히</a></div>`)}
   ${sec('money', '재물', '돈을 대하는 타고난 방식', wealthCard(w) + `<div class="cta-row"><button class="btn btn-dark" data-buy="money">재물 사용설명서 열기 · ${won(planById('money').price)}</button><a class="link" href="/wealth/">자세히</a></div>`)}
   ${sec('more', '더 깊이', '무료 결과는 여기까지, 심화는 장 제목부터 공개해요', lockCards(['me', 'y27', 'money']))}
+  <p class="fam-next">내 상황을 두고 대화로 더 묻고 싶다면 <a href="https://saju.pinda.kr/t" data-family="saju" data-place="result" rel="noopener">AI 사주 선생님</a>에게 이어서 물어보세요. 연애 고민이라면 <a href="https://taro.pinda.kr/" data-family="taro" data-place="result" rel="noopener">타로핀다</a>도 가볍게 볼 만해요.</p>
   <p class="disclaimer">만세력 계산은 한국천문연구원 절기 시각(1920~2028)을 기준으로 한 규칙 계산이에요. 풀이는 전통 명리 이론에 바탕을 둔 참고 콘텐츠이며 미래를 보장하지 않아요. 입력한 생년월일은 이 기기 안에서만 계산에 쓰이고 서버로 보내지 않아요.</p>
   <div class="sticky-cta"><span><b>${who(c)}</b> 심화 리포트 34장</span><button class="btn btn-primary" data-buy="all3">${won(planById('all3').price)}에 모두 열기</button></div>
 </div>`;
@@ -146,6 +147,7 @@ function appGunghap(root) {
     ${sec('parts', '항목별 궁합', '어디가 잘 맞고 어디를 맞춰 가야 할까', `<div class="parts">${m.parts.map(p => `<div class="part"><div class="part-h"><b>${p.k}</b><em>${p.score}</em></div><div class="el-track"><i style="width:${p.score}%"></i></div><p>${esc(p.text)}</p></div>`).join('')}</div>`)}
     ${m.mbti ? sec('mb', 'MBTI', `${A.mbti} × ${B.mbti} 소통 방식`, `<ul class="bul">${m.mbti.notes.map(n => `<li>${n}</li>`).join('')}</ul>`) : `<p class="note-line">두 사람의 MBTI를 넣으면 소통 방식까지 비교해 드려요.</p>`}
     ${sec('more', '더 깊이', '두 사람을 위한 궁합 심화 리포트', `<div class="locks"><article class="lock-card best"><p class="kicker">심화 리포트 · 8장</p><h3>${PRODUCTS.pair.title}</h3><p>${PRODUCTS.pair.lead}</p><ol>${PRODUCTS.pair.sections.map(s => `<li>${s[0]}</li>`).join('')}</ol><button class="btn btn-primary" data-buy="pair">${won(planById('pair').price)}에 열기</button></article></div>`)}
+    <p class="fam-next">두 사람 이야기를 적고 대화로 묻고 싶다면 <a href="https://saju.pinda.kr/t/gunghap" data-family="saju" data-place="result" rel="noopener">AI 궁합 선생님</a>, 그 사람의 요즘 속마음이 궁금하다면 <a href="https://taro.pinda.kr/" data-family="taro" data-place="result" rel="noopener">연애 타로</a>를 열어 보세요.</p>
     <p class="disclaimer">점수는 일간·일지·띠·오행·MBTI를 정해진 규칙으로 더한 참고 지표예요. 관계의 좋고 나쁨을 단정하지 않아요. 상대방의 정보는 동의를 받고 넣어 주세요.</p>
     <div class="r-act center"><button class="btn btn-ghost" data-share>결과 공유</button></div></div>`;
     $('[data-share]', out).onclick = () => share('우리 궁합 결과', encode({ ...A, name: '' }, 'a') + '&' + encode({ ...B, name: '' }, 'b'));
