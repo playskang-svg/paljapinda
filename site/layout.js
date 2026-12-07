@@ -32,6 +32,7 @@ export function page({ path, title, desc, body, og = '/og/default.jpg', jsonld =
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="naver-site-verification" content="7e6759c40cb9bd9c423c82c87921f03a0422e747">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
