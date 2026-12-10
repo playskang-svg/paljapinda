@@ -198,7 +198,7 @@ export const tti = () => toolPage({ path: '/tti/', name: '내 띠 계산기', ap
 const landing = ({ id, path, name, appName, title, desc, h1, lead, sections, faqs }) => {
   const P = PRODUCTS[id], p = planById(id), cr = crumbs([['/', '홈'], [path, name]]);
   return page({ path, title, desc, body: `${cr.html}
-<section class="page-head"><div class="narrow"><p class="kicker">무료 미리보기 + 심화 리포트</p><h1>${h1}</h1><p class="lead">${lead}</p>
+<section class="page-head${id === 'y27' ? ' ph-tight' : ''}"><div class="narrow"><p class="kicker">무료 미리보기 + 심화 리포트</p><h1>${h1}</h1><p class="lead">${lead}</p>
 <ul class="chips-line" style="margin-top:14px"><li>무료 미리보기 즉시</li><li>심화 ${P.sections.length}장 ${won(p.price)}</li><li>목차·샘플 공개</li></ul></div></section>
 <section style="padding:18px 0 10px"><div class="wrap" id="form">${app(appName)}</div></section>
 <section class="blk"><div class="narrow prose">${sections}
@@ -232,7 +232,7 @@ export const wealthPage = () => landing({ id: 'money', path: '/wealth/', name: '
 
 export function pricing() {
   const cr = crumbs([['/', '홈'], ['/pricing/', '가격']]);
-  const row = id => { const p = planById(id); return `<div class="price${id === 'all3' ? ' best' : ''}"><h3>${p.label}</h3><div class="won">${p.list ? `<s>${won(p.list)}</s>` : ''}${won(p.price)}</div>${p.products.map(k => `<p><strong>${PRODUCTS[k].title}</strong> · ${PRODUCTS[k].sections.length}장<br>${PRODUCTS[k].lead}</p>`).join('')}<a class="btn ${id === 'all3' ? 'btn-primary' : 'btn-dark'}" href="/saju/#form" data-buy-static="${id}">${won(p.price)}에 열기</a></div>`; };
+  const row = id => { const p = planById(id); return `<div class="price${id === 'all3' ? ' best' : ''}"><h3>${p.label}</h3><div class="won">${p.list ? `<s>${won(p.list)}</s>` : ''}${won(p.price)}</div>${p.products.map(k => `<p><strong>${PRODUCTS[k].title}</strong> · ${PRODUCTS[k].sections.length}장<br>${PRODUCTS[k].lead}</p>`).join('')}<a class="btn ${id === 'all3' ? 'btn-primary' : 'btn-dark'}" href="${{ y27: '/2027/', money: '/wealth/', pair: '/gunghap/' }[id] || '/saju/'}#form" data-buy-static="${id}">${won(p.price)}에 열기</a></div>`; };
   const body = `${cr.html}
 <section class="page-head"><div class="narrow"><p class="kicker">가격</p><h1>가격은 처음부터, 목차는 끝까지 공개해요</h1><p class="lead">무료 결과는 가입 없이 전부 무료예요. 한 사람을 위해 새로 쓰는 긴 글이 필요할 때만 심화 리포트를 여세요.</p></div></section>
 <section class="blk"><div class="wrap"><div class="price-grid">${row('all3')}${row('me')}${row('y27')}${row('money')}${row('pair')}

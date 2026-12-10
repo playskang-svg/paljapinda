@@ -65,6 +65,10 @@ export function openBuy(pick, a, b = null) {
 const lockCards = (ids) => `<div class="locks">${ids.map(id => { const P = PRODUCTS[id], p = planById(id); return `<article class="lock-card"><p class="kicker">심화 리포트 · ${P.sections.length}장</p><h3>${P.title}</h3><p>${P.lead}</p><ol>${P.sections.slice(0, 5).map(s => `<li>${s[0]}</li>`).join('')}<li class="more">외 ${P.sections.length - 5}장</li></ol><button class="btn btn-dark" data-buy="${id}">${won(p.price)}에 열기</button></article>`; }).join('')}
 <article class="lock-card best"><p class="kicker">묶음</p><h3>3종 묶음 ${won(planById('all3').price)}</h3><p>사용설명서 12장 + 2027 연간 12장 + 재물 10장, 모두 34장. 따로 살 때보다 ${won(planById('all3').list - planById('all3').price)} 아껴요.</p><button class="btn btn-primary" data-buy="all3">묶음으로 열기</button><a class="link" href="/sample/">실제 샘플 리포트 보기</a></article></div>`;
 const bindBuy = (root, getA, getB) => root.addEventListener('click', e => { const b = e.target.closest('[data-buy]'); if (b) { e.preventDefault(); openBuy(b.dataset.buy, getA(), getB ? getB() : null); } });
+// 구매 의도 이어 주기: 생년월일 없이 결제 버튼을 누른 경우 상품 id만 이 탭(sessionStorage)에 잠시 적어 두고, 무료 결과가 나오면 그 상품이 선택된 기존 결제 창을 연다. 개인정보는 저장하지 않는다.
+const INTENT = 'palja.intent';
+const setIntent = id => { try { sessionStorage.setItem(INTENT, id); } catch {} };
+const resumeIntent = (getA, getB) => { let id = null; try { id = sessionStorage.getItem(INTENT); } catch {} if (!id) return; const ok = getB ? id === 'pair' : ['all3', 'me', 'y27', 'money'].includes(id); if (!ok) return; try { sessionStorage.removeItem(INTENT); } catch {} const a = getA(), b = getB ? getB() : null; if (a && (!getB || b)) setTimeout(() => openBuy(id, a, b), 500); };
 
 /* ---------- 무료 사주 × MBTI ---------- */
 function resultHTML(c) {
@@ -109,9 +113,9 @@ function appSaju(root) {
   };
   root.innerHTML = `<div id="form">${formHTML('f-saju', { name: true, button: '내 사용설명서 바로 보기', note: '가입, 이메일, 결제 없이 바로 나와요. 입력한 정보는 이 기기에서만 계산해요.' })}</div>`;
   const init = decode(location.hash) || recall();
-  bindForm($('#f-saju'), init, p => show(p));
+  bindForm($('#f-saju'), init, p => { const r = show(p); if (!r) resumeIntent(() => toInput(cur)); return r; });
   bindBuy(out, () => toInput(cur));
-  if (decode(location.hash)) show(decode(location.hash), false);
+  if (decode(location.hash)) { show(decode(location.hash), false); resumeIntent(() => toInput(cur)); }
 }
 
 /* ---------- 만세력 ---------- */
@@ -152,6 +156,7 @@ function appGunghap(root) {
     <div class="r-act center"><button class="btn btn-ghost" data-share>결과 공유</button></div></div>`;
     $('[data-share]', out).onclick = () => share('우리 궁합 결과', encode({ ...A, name: '' }, 'a') + '&' + encode({ ...B, name: '' }, 'b'));
     out.scrollIntoView({ behavior: 'smooth' });
+    resumeIntent(() => toInput(A), () => toInput(B));
   };
   bindForm($('#f-a'), h || recall(), p => { const c = compute(p); if (c.error) return c; A = p; $('#f-b').scrollIntoView({ behavior: 'smooth', block: 'start' }); if (B) return run(); });
   bindForm($('#f-b'), hb, p => { const c = compute(p); if (c.error) return c; B = p; if (!A) { toast('먼저 내 정보를 입력해 주세요'); $('#f-a').scrollIntoView({ behavior: 'smooth' }); return; } return run(); });
@@ -187,19 +192,27 @@ function appTti(root) {
 
 /* ---------- 2027 · 재물 (무료 미리보기 + 구매) ---------- */
 function appFlow(root, kind) {
-  root.innerHTML = formHTML('f-flow', { name: true, button: kind === 'y27' ? '내 2027년 흐름 무료로 보기' : '내 재물 체질 무료로 보기', note: '무료 미리보기는 가입 없이 바로 나와요.' }) + '<div id="out"></div>';
+  root.innerHTML = formHTML('f-flow', { name: true, lite: kind === 'y27', button: kind === 'y27' ? '내 2027년 흐름 무료로 보기' : '내 재물 체질 무료로 보기', note: '무료 미리보기는 가입 없이 바로 나와요.' }) + '<div id="out"></div>';
   const out = $('#out', root); let cur = null;
   const show = p => {
     const c = compute(p); if (c.error) return c; cur = p; remember(p); history.replaceState(null, '', '#' + encode(p));
     const yf = yearFlow(c, 2027), w = wealth(c), P = PRODUCTS[kind], plan = planById(kind);
     out.innerHTML = `<div class="result"><header class="r-hero small" style="--c:var(--el${c.day.el})"><img src="/img/t/${c.day.id}.webp" alt="${c.day.ko}일주" width="96" height="96"><div><p class="kicker">${c.name ? esc(c.name) + '님 · ' : ''}${who(c)}</p><h2>${kind === 'y27' ? `2027년의 주제는 "${yf.flow.theme}"` : w.name}</h2><p class="r-sum">${kind === 'y27' ? `정미년의 천간 정은 나에게 ${yf.flow.stemSip}, 지지 미는 ${yf.flow.brSip}이에요. ${yf.flow.themeText}.` : w.text}</p></div></header>
-    ${kind === 'y27' ? sec('flow', '월별 흐름', '열두 달, 한눈에', flowChart(yf) + flowList(yf, 4)) : sec('wealth', '재물 체질', '버는 힘, 만드는 힘, 지키는 힘, 나가는 힘', wealthCard(w) + `<p class="note-line">정재(꾸준히 들어오는 돈) ${w.jeong}자, 편재(흐르는 돈, 기회의 돈) ${w.pyeon}자가 있어요. 게이지는 십성 세력 비율이에요.</p>` + groupBars(c))}
+    ${kind === 'y27' ? sec('flow', '월별 흐름', '열두 달, 한눈에', flowChart(yf) + flowList(yf, 4, { note: '지수는 위 그래프에 다 있어요. 잠긴 건 달마다의 이유 설명이에요.', cta: `<button class="btn btn-primary" data-buy="y27">${yf.months.length - 4}개 달 풀이 ${won(plan.price)}에 열기</button>` }) + (p.gender ? '' : '<p class="note-line">성별을 비워 두셨어요. 2027 월별 지수는 일간·일지·월지로 계산해서 성별과 상관없이 같아요. 성별은 10년 단위 대운 계산에만 써요.</p>')) : sec('wealth', '재물 체질', '버는 힘, 만드는 힘, 지키는 힘, 나가는 힘', wealthCard(w) + `<p class="note-line">정재(꾸준히 들어오는 돈) ${w.jeong}자, 편재(흐르는 돈, 기회의 돈) ${w.pyeon}자가 있어요. 게이지는 십성 세력 비율이에요.</p>` + groupBars(c))}
     ${sec('buy', `심화 리포트 · ${P.sections.length}장`, P.title, `<p class="note-line">${P.lead}. 아래 목차 전체가 ${c.day.ko}일주${c.mbti ? ' ' + c.mbti : ''}에 맞춰 새로 작성돼요.</p><ol class="toc-list">${P.sections.map(s => `<li>${s[0]}</li>`).join('')}</ol><div class="cta-row"><button class="btn btn-primary" data-buy="${kind}">${won(plan.price)}에 지금 열기</button><button class="btn btn-dark" data-buy="all3">3종 묶음 ${won(planById('all3').price)}</button><a class="link" href="/sample/">샘플 보기</a></div>`)}
-    <p class="disclaimer">지수는 내 사주와 그달 간지의 십성·합충 관계를 정해진 규칙으로 계산한 참고 지표예요. 결과를 보장하지 않아요.</p></div>`;
+    <p class="disclaimer">지수는 내 사주와 그달 간지의 십성·합충 관계를 정해진 규칙으로 계산한 참고 지표예요. 결과를 보장하지 않아요.</p>
+    ${kind === 'y27' ? `<div class="sticky-cta y27-bar" hidden><span>내 2027 ${yf.months.length - 4}개 달 해설 · ${won(plan.price)}</span><button class="btn btn-primary" data-buy="y27">열기</button><button class="bar-x" type="button" aria-label="닫기">×</button></div>` : ''}</div>`;
     out.scrollIntoView({ behavior: 'smooth' });
   };
-  bindForm($('#f-flow'), decode(location.hash) || recall(), show); bindBuy(out, () => toInput(cur));
-  if (decode(location.hash)) show(decode(location.hash));
+  bindForm($('#f-flow'), decode(location.hash) || recall(), p => { const r = show(p); if (!r) resumeIntent(() => toInput(cur)); return r; }); bindBuy(out, () => toInput(cur));
+  if (kind === 'y27') {   // 모바일: 결과 그래프를 지나면 하단 구매 바, 닫으면 이 탭에서는 다시 띄우지 않음
+    const BAR = 'palja.y27bar.closed', closed = () => { try { return sessionStorage.getItem(BAR) === '1'; } catch { return false; } };
+    const mq = window.matchMedia('(max-width: 640px)');
+    const sync = () => { const bar = $('.y27-bar', out), fl = $('.flow', out); if (!bar || !fl) return; const on = mq.matches && !closed() && fl.getBoundingClientRect().bottom < 0 && !document.querySelector('.modal'); bar.hidden = !on; document.body.classList.toggle('has-bar', on); };
+    window.addEventListener('scroll', sync, { passive: true }); window.addEventListener('resize', sync);
+    out.addEventListener('click', e => { if (e.target.closest('.bar-x')) { try { sessionStorage.setItem(BAR, '1'); } catch {} sync(); } });
+  }
+  if (decode(location.hash)) { show(decode(location.hash)); resumeIntent(() => toInput(cur)); }
 }
 
 /* ---------- 홈 미니 입력 ---------- */
@@ -279,7 +292,17 @@ function common() {
   document.addEventListener('focusin', e => { if (e.target.matches?.('input[name=date],input[name=clock]') && e.target.value) setTimeout(() => e.target.select(), 0); });
   const t = $('.nav-toggle'), n = $('.nav');
   if (t && n) t.addEventListener('click', () => { const on = n.classList.toggle('open'); t.setAttribute('aria-expanded', on); });
-  document.addEventListener('click', e => { const b = e.target.closest('[data-buy-static]'); if (b) { e.preventDefault(); const me = recall(); if (me && toInput(me)) openBuy(b.dataset.buyStatic, toInput(me)); else { toast('먼저 생년월일을 입력해 주세요'); location.href = (b.dataset.buyStatic === 'money' ? '/wealth/' : b.dataset.buyStatic === 'pair' ? '/gunghap/' : b.dataset.buyStatic === 'y27' ? '/2027/' : '/saju/') + '#form'; } } });
+  // 정적 페이지의 구매 링크: 저장된 생년월일이 있으면 해당 상품이 선택된 기존 결제 창을 바로 연다.
+  // 없으면(궁합은 두 사람 정보가 필요해 항상) 상품 페이지 입력 폼으로 보내고, 결과가 나오면 같은 상품의 결제 창을 이어서 연다.
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-buy-static]'); if (!b) return;
+    e.preventDefault(); const id = b.dataset.buyStatic, me = recall();
+    if (id !== 'pair' && me && toInput(me)) return openBuy(id, toInput(me));
+    setIntent(id); toast(id === 'pair' ? '두 사람의 생년월일을 넣으면 결제 창이 바로 열려요' : '생년월일을 넣으면 결제 창이 바로 열려요');
+    const to = id === 'money' ? '/wealth/' : id === 'pair' ? '/gunghap/' : id === 'y27' ? '/2027/' : '/saju/';
+    if (location.pathname === to) { const f = document.getElementById('form'); f?.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => f?.querySelector('input[name=date]')?.focus({ preventScroll: true }), 400); }
+    else location.href = to + '#form';
+  });
   const d = $('[data-today]'); if (d) { const g = todayGz(NOW.getUTCFullYear(), NOW.getUTCMonth() + 1, NOW.getUTCDate()); d.innerHTML = `오늘의 일진 <b>${ko(g)}(${g})</b> · <a href="/ilju/${iljuId(g)}/">${ko(g)}일주 보기</a>`; }
 }
 const APPS = { saju: appSaju, manse: appManse, gunghap: appGunghap, tti: appTti, y27: r => appFlow(r, 'y27'), wealth: r => appFlow(r, 'money'), mini: appMini, report: appReport, my: appMy, inline: appInline };

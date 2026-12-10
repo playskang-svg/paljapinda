@@ -141,3 +141,12 @@ a.card{text-decoration:none;display:block;transition:transform .15s,border-color
 
 .family{margin-top:28px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14)}.family h4{color:#fff;font-size:14.5px;margin-bottom:10px}.family ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.family li>a,.family li.on{display:block;height:100%;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}.family li>a:hover{background:rgba(255,255,255,.12);text-decoration:none}.family li.on{border-color:rgba(255,255,255,.35)}.family b{display:block;color:#fff;font-size:14.5px}.family span{display:block;margin-top:3px;font-size:12.5px;line-height:1.5;color:#9AA5B6}@media(max-width:760px){.family ul{grid-template-columns:1fr 1fr}}
 .fam-next{margin-top:18px;padding:14px 16px;border-radius:12px;background:var(--soft,#F4EFE6);font-size:15px;line-height:1.7}.fam-next a{font-weight:700}
+/* 2026-12-10 결제 동선: 2027 입력 폼 간소화, 잠금 블록 구매 버튼, 모바일 하단 바 */
+.pf-lite-note{margin:0;font-size:14px;color:var(--sub);font-weight:600}
+.pf-more{border-top:1px dashed var(--line);padding-top:10px}.pf-more>summary{cursor:pointer;color:var(--sub);font-weight:700;font-size:14.5px}.pf-more-in{display:grid;gap:16px;margin-top:14px}
+.flow-list li.locked .lock-cta{grid-column:1/-1;margin-top:8px}.flow-list li.locked .lock-cta .btn{width:auto}
+@media(max-width:560px){.flow-list li.locked .lock-cta .btn{width:100%}}
+.y27-bar{gap:10px}.y27-bar[hidden]{display:none}.y27-bar .bar-x{background:none;border:0;color:#fff;font-size:24px;width:40px;height:40px;cursor:pointer;flex:none}
+body.has-bar{padding-bottom:72px}
+@media(max-width:560px){.ph-tight{padding-top:18px}.ph-tight .lead{font-size:16px;margin-top:8px}.ph-tight .chips-line{margin-top:10px!important;gap:6px}.ph-tight .chips-line li{font-size:12.5px;padding:4px 9px}.pf-lite{gap:12px;padding:14px}}
+.pf-lab-line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.pf-lab-line .seg button{padding:6px 11px;font-size:13.5px}

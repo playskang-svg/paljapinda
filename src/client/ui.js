@@ -43,10 +43,37 @@ const QUIZ = [
   ['친구가 고민을 말하면?', ['T', '해결 방법부터 떠올린다'], ['F', '마음부터 헤아린다']],
   ['여행을 간다면?', ['J', '일정을 정해 두어야 편하다'], ['P', '가서 정하는 게 편하다']],
 ];
-export function formHTML(id, { title = '', mbti = true, name = false, compact = false, button = '결과 보기', note = '' } = {}) {
+// lite: 생년월일 + 제출 버튼만 먼저 보이고, 이름·시간·성별·MBTI·계산 옵션은 '더 정확하게(선택)' 접기 안으로. 성별 기본값은 '선택 안 함'.
+export function formHTML(id, { title = '', mbti = true, name = false, compact = false, button = '결과 보기', note = '', lite = false } = {}) {
+  const nameRow = name ? `<label class="pf-row"><span class="pf-lab">이름 또는 별명 <i>선택</i></span><input class="pf-in" name="name" maxlength="12" autocomplete="off" placeholder="리포트에 쓸 호칭"></label>` : '';
+  const dateRow = `<div class="pf-row"><span class="pf-lab"><b class="pf-step">1</b>생년월일</span>
+    <div class="pf-date"><div class="seg" data-k="cal"><button type="button" data-v="solar" class="on">양력</button><button type="button" data-v="lunar">음력</button><button type="button" data-v="leap">음력 윤달</button></div>
+    <input class="pf-in pf-big" name="date" inputmode="numeric" autocomplete="off" placeholder="예: 1990.05.15" maxlength="10" aria-label="생년월일 8자리"></div></div>`;
+  const timeRow = `<div class="pf-row"><span class="pf-lab"><b class="pf-step">2</b>태어난 시간 <i>몰라도 볼 수 있어요</i></span>
+    <div class="chips sijin" data-k="time"><button type="button" data-v="x" class="on">모름</button>${SIJIN.map(s => `<button type="button" data-v="${s.i}"><b>${s.name}</b><small>${s.range}</small></button>`).join('')}<button type="button" data-v="t">직접 입력</button></div>
+    <input class="pf-in pf-time" name="clock" inputmode="numeric" placeholder="예: 14:30" maxlength="5" hidden aria-label="태어난 시각"></div>`;
+  const genderRow = `<div class="pf-row"><span class="pf-lab"><b class="pf-step">3</b>성별 <i>${lite ? '대운 계산에만 써요' : '대운 계산에 써요'}</i></span><div class="seg" data-k="gender">${lite ? '<button type="button" data-v="">선택 안 함</button>' : ''}<button type="button" data-v="F">여성</button><button type="button" data-v="M">남성</button></div></div>`;
+  const mbtiRow = mbti ? `<div class="pf-row"><span class="pf-lab"><b class="pf-step">4</b>MBTI <i>선택</i></span>
+    <div class="chips mbti" data-k="mbti">${MBTI_TYPES.map(t => `<button type="button" data-v="${t}">${t}</button>`).join('')}<button type="button" data-v="?" class="wide">모르겠어요 (4문항으로 찾기)</button></div>
+    <div class="quiz" hidden>${QUIZ.map((q, i) => `<div class="quiz-q"><p>${i + 1}. ${q[0]}</p><div class="seg" data-q="${i}"><button type="button" data-v="${q[1][0]}">${q[1][1]}</button><button type="button" data-v="${q[2][0]}">${q[2][1]}</button></div></div>`).join('')}<p class="quiz-out"></p></div></div>` : '';
+  const adv = `<details class="pf-adv"><summary>계산 옵션</summary>
+    <label class="check"><input type="checkbox" name="solar"> 서울 기준 시차 보정(약 32분 앞당김)</label>
+    <label class="check"><input type="checkbox" name="zi"> 밤 11시대 출생을 다음 날 일주로 계산(야자시를 나누지 않음)</label>
+    <p class="hint">기본값은 한국 표준시 그대로, 밤 11시대는 야자시(일주는 당일)로 계산해요.</p></details>`;
+  const submit = `<p class="pf-err" role="alert"></p>
+  <button class="btn btn-primary btn-block" type="submit">${esc(button)}</button>
+  ${note ? `<p class="pf-note">${note}</p>` : ''}`;
+  if (lite) return `<form class="pf pf-lite${compact ? ' pf-compact' : ''}" id="${id}" novalidate>
+  ${title ? `<h3 class="pf-title">${esc(title)}</h3>` : ''}
+  <p class="pf-lite-note">이름·태어난 시간·MBTI는 비워도 나와요.</p>
+  <div class="pf-row"><div class="pf-lab-line"><span class="pf-lab"><b class="pf-step">1</b>생년월일</span><div class="seg" data-k="cal"><button type="button" data-v="solar" class="on">양력</button><button type="button" data-v="lunar">음력</button><button type="button" data-v="leap">윤달</button></div></div>
+    <input class="pf-in pf-big" name="date" inputmode="numeric" autocomplete="off" placeholder="예: 1990.05.15" maxlength="10" aria-label="생년월일 8자리"></div>
+  ${submit}
+  <details class="pf-more"><summary>더 정확하게(선택)</summary><div class="pf-more-in">${nameRow}${timeRow}${genderRow}${mbtiRow}${adv}</div></details>
+</form>`;
   return `<form class="pf${compact ? ' pf-compact' : ''}" id="${id}" novalidate>
   ${title ? `<h3 class="pf-title">${esc(title)}</h3>` : ''}
-  ${name ? `<label class="pf-row"><span class="pf-lab">이름 또는 별명 <i>선택</i></span><input class="pf-in" name="name" maxlength="12" autocomplete="off" placeholder="리포트에 쓸 호칭"></label>` : ''}
+  ${nameRow}
   <div class="pf-row"><span class="pf-lab"><b class="pf-step">1</b>생년월일</span>
     <div class="pf-date"><div class="seg" data-k="cal"><button type="button" data-v="solar" class="on">양력</button><button type="button" data-v="lunar">음력</button><button type="button" data-v="leap">음력 윤달</button></div>
     <input class="pf-in pf-big" name="date" inputmode="numeric" autocomplete="off" placeholder="예: 1990.05.15" maxlength="10" aria-label="생년월일 8자리"></div></div>
@@ -126,7 +153,8 @@ export const daeunLine = c => c.daeun ? `<div class="daeun">${c.daeun.list.map(d
 export const flowChart = yf => `<div class="flow"><div class="flow-bars">${yf.months.map(m => `<div class="fb ${m.mark || ''}" title="${m.ko}월 ${m.theme}"><i style="height:${m.score}%"></i><b>${m.label}</b><small>${m.mark === 'go' ? '★' : m.mark === 'rest' ? '◇' : ''}</small></div>`).join('')}</div>
 <p class="flow-legend"><span>★ 밀어도 좋은 달</span><span>◇ 쉬어 가는 달</span><span>막대 높이는 내 사주와 그달 기운의 어울림 지수</span></p></div>`;
 
-export const flowList = (yf, lockedFrom = 99) => `<ol class="flow-list">${yf.months.slice(0, lockedFrom).map(m => `<li class="${m.mark || ''}"><b>${m.label} <small>${m.ko}월 · ${m.from.mo}/${m.from.d}~${m.to.mo}/${m.to.d}</small></b><span>${m.theme}: ${m.themeText}${m.marks.length ? ' (' + m.marks.join(', ') + ')' : ''}</span><em>${m.score}</em></li>`).join('')}${lockedFrom < yf.months.length ? `<li class="locked"><b>${yf.months[lockedFrom].label}부터 ${yf.months.at(-1).label}까지 <small>${yf.months.length - lockedFrom}개 달</small></b><span>지수는 위 그래프에 모두 공개했어요. 달마다 한 문단씩의 풀이는 심화 리포트에 담겨요.</span><em></em></li>` : ''}</ol>`;
+// lock.note·lock.cta: 잠금 블록 안에 보조 문구와 구매 버튼(없으면 기존 문구만)
+export const flowList = (yf, lockedFrom = 99, lock = {}) => `<ol class="flow-list">${yf.months.slice(0, lockedFrom).map(m => `<li class="${m.mark || ''}"><b>${m.label} <small>${m.ko}월 · ${m.from.mo}/${m.from.d}~${m.to.mo}/${m.to.d}</small></b><span>${m.theme}: ${m.themeText}${m.marks.length ? ' (' + m.marks.join(', ') + ')' : ''}</span><em>${m.score}</em></li>`).join('')}${lockedFrom < yf.months.length ? `<li class="locked"><b>${yf.months[lockedFrom].label}부터 ${yf.months.at(-1).label}까지 <small>${yf.months.length - lockedFrom}개 달</small></b><span>${lock.note || '지수는 위 그래프에 모두 공개했어요. 달마다 한 문단씩의 풀이는 심화 리포트에 담겨요.'}</span><em></em>${lock.cta ? `<div class="lock-cta">${lock.cta}</div>` : ''}</li>` : ''}</ol>`;
 
 export const wealthCard = w => `<div class="wealth"><p class="kicker">내 재물 체질</p><h3>${w.name}</h3><p>${w.text}</p>
 <div class="gbars">${w.gauge.map(g => `<div class="gbar"><span>${g.k}</span><div class="el-track"><i style="width:${Math.max(3, Math.min(100, g.v * 2))}%"></i></div><b>${g.v}%</b></div>`).join('')}</div></div>`;
