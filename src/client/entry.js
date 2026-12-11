@@ -9,9 +9,27 @@ const TEST = new URLSearchParams(location.search).get('test') || '';
 const compute = p => { const i = toInput(p); if (!i) return { error: '생년월일 8자리를 입력해 주세요.' }; if (i.y < 1921 || i.y > 2028) return { error: '1921년부터 2028년 출생까지 볼 수 있어요.' }; const c = chart(i, THIS_YEAR); if (!c.error) { c.mbti = p.mbti; c.name = p.name; } return c; };
 const iljuOf = c => D().ilju[c.day.id] || {};
 const comboOf = c => (D().combos[c.mbti] || {})[c.day.stemId] || null;
-const share = async (title, hash) => { const url = location.origin + location.pathname + (hash ? '#' + hash : ''); try { if (navigator.share) await navigator.share({ title, url }); else { await navigator.clipboard.writeText(url); toast('주소를 복사했어요'); } } catch {} };
+// 공유 주소에는 생년월일을 넣지 않는다. 결과 유형(일주·MBTI) 공개 페이지나 도구 첫 화면을 보낸다.
+const share = async (title, path, text = '') => { const url = location.origin + path; try { if (navigator.share) await navigator.share({ title, text, url }); else { await navigator.clipboard.writeText(text ? text + ' ' + url : url); toast('주소를 복사했어요'); } } catch {} };
+// 입력값은 주소창 대신 이 탭의 방문 기록(history.state)에 둔다. 새로고침·뒤로 가기에도 결과가 남는다.
+// 예전 링크·페이지 사이 이동(#b=...)은 head 스크립트가 주소에서 빼서 window.PALJA_IN 으로 넘겨 준다.
+const IN = window.PALJA_IN || history.state?.h || '';
+const keep = h => history.replaceState({ h }, '', location.pathname + location.search);
 const sec = (id, kicker, title, body) => `<section class="rs" id="${id}"><p class="kicker">${kicker}</p><h2>${title}</h2>${body}</section>`;
 const who = c => `${c.day.ko}일주${c.mbti ? ' ' + c.mbti : ''}`;
+
+/* ---------- 유입 경로 ---------- */
+// utm_* 또는 바깥 사이트 referrer 로 들어오면 이 기기에 적어 두고(마지막 유입 기준) 주문할 때 함께 보낸다.
+// 결제창(payapp)에서 돌아온 referrer 는 유입이 아니라서 건너뛴다.
+const SRC = 'palja.src', UTM = ['source', 'medium', 'campaign', 'term', 'content'];
+function trackSource() {
+  const q = new URLSearchParams(location.search), o = {};
+  for (const k of UTM) { const v = q.get('utm_' + k); if (v) o[k] = v.slice(0, 100); }
+  let ref = ''; try { const r = new URL(document.referrer); if (r.host !== location.host && !/(^|\.)payapp\.kr$/.test(r.hostname)) ref = r.href.slice(0, 300); } catch {}
+  if (!Object.keys(o).length && !ref) return;
+  try { localStorage.setItem(SRC, JSON.stringify({ ...o, ref, land: location.pathname, at: new Date().toISOString() })); } catch {}
+}
+const source = () => { try { return JSON.parse(localStorage.getItem(SRC) || 'null'); } catch { return null; } };
 
 /* ---------- 결제 ---------- */
 const PAY_WIN = 'PayAppWindow', PAYAPP_SRC = 'https://lite.payapp.kr/public/api/v2/payapp-lite.js';
@@ -23,7 +41,7 @@ async function pay(planId, a, b, concern) {
   if (!TEST) { try { pre = window.open('', PAY_WIN, 'width=480,height=760,resizable=1,scrollbars=yes'); pre?.document?.write('<meta name="viewport" content="width=device-width,initial-scale=1"><p style="font:16px sans-serif;padding:24px">결제창을 여는 중이에요…</p>'); } catch {} }
   const close = () => { try { pre?.close(); } catch {} };
   try {
-    const res = await fetch('/api/order' + (TEST ? '?test=' + encodeURIComponent(TEST) : ''), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ plan: planId, a, b, concern }) });
+    const res = await fetch('/api/order' + (TEST ? '?test=' + encodeURIComponent(TEST) : ''), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ plan: planId, a, b, concern, src: source() }) });
     const j = await res.json(); if (!res.ok) throw new Error(j.error || '주문을 만들지 못했어요.');
     const go = () => { location.href = j.url + (TEST ? '&test=' + encodeURIComponent(TEST) : ''); };
     if (j.paid) { close(); return go(); }
@@ -106,16 +124,16 @@ function appSaju(root) {
   let cur = null;
   const show = (p, scroll = true) => {
     const c = compute(p); if (c.error) return c;
-    cur = p; remember(p); history.replaceState(null, '', '#' + encode(p));
+    cur = p; remember(p); keep(encode(p));
     out.innerHTML = resultHTML(c); document.title = `${who(c)} 사용설명서 | 팔자핀다`;
     if (scroll) out.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    $('[data-share]', out).onclick = () => share(`${who(c)} 사용설명서`, encode({ ...p, name: '' }));
+    $('[data-share]', out).onclick = () => share(`${who(c)} 사용설명서`, c.mbti ? `/mbti/${c.mbti.toLowerCase()}/#${c.day.stemId}` : `/ilju/${c.day.id}/`);
   };
   root.innerHTML = `<div id="form">${formHTML('f-saju', { name: true, button: '내 사용설명서 바로 보기', note: '가입, 이메일, 결제 없이 바로 나와요. 입력한 정보는 이 기기에서만 계산해요.' })}</div>`;
-  const init = decode(location.hash) || recall();
+  const init = decode(IN) || recall();
   bindForm($('#f-saju'), init, p => { const r = show(p); if (!r) resumeIntent(() => toInput(cur)); return r; });
   bindBuy(out, () => toInput(cur));
-  if (decode(location.hash)) { show(decode(location.hash), false); resumeIntent(() => toInput(cur)); }
+  if (decode(IN)) { show(decode(IN), false); resumeIntent(() => toInput(cur)); }
 }
 
 /* ---------- 만세력 ---------- */
@@ -124,28 +142,28 @@ function appManse(root) {
   const out = $('#out', root);
   const show = p => {
     const c = compute(p); if (c.error) return c;
-    remember({ ...(recall() || {}), ...p }); history.replaceState(null, '', '#' + encode(p));
+    remember({ ...(recall() || {}), ...p }); keep(encode(p));
     const t = todayGz(NOW.getUTCFullYear(), NOW.getUTCMonth() + 1, NOW.getUTCDate());
     out.innerHTML = `<div class="result">${sec('manse', '만세력', `${c.pillars.map(x => x.ko).join(' ')}`, manseTable(c) + `<p class="note-line">양력 ${c.input.y}.${c.input.mo}.${c.input.d}${c.input.lunar ? ` · 음력 ${c.input.lunar.y}.${c.input.lunar.mo}.${c.input.lunar.d}${c.input.lunar.leap ? '(윤달)' : ''}` : ''} · ${c.tti.animal}띠 · 오늘 일진 ${ko(t)}(${t})</p>${c.boundary ? `<p class="warn">태어난 날에 절기가 바뀌어 시간에 따라 월주가 ${c.boundary.map(b => b.month).join(' 또는 ')}로 달라져요.</p>` : ''}${c.notes.length ? `<p class="hint">${c.notes.map(esc).join(' · ')}</p>` : ''}`)}
     ${sec('ohaeng', '오행', '오행 분포와 힘의 세기', elementBars(c) + strengthGauge(c))}${sec('sipseong', '십성', '십성 분포', groupBars(c))}${sec('daeun', '대운', '대운표', daeunLine(c))}
     <div class="cta-box"><h3>이 만세력, 쉬운 말로 풀어 볼까요?</h3><p>${c.day.ko}일주의 사용설명서와 MBTI 조합 풀이를 무료로 바로 보여 드려요.</p><a class="btn btn-primary" href="/saju/#${encode(p)}">무료 풀이 보기</a></div></div>`;
     out.scrollIntoView({ behavior: 'smooth' });
   };
-  bindForm($('#f-manse'), decode(location.hash) || recall(), show);
-  if (decode(location.hash)) show(decode(location.hash));
+  bindForm($('#f-manse'), decode(IN) || recall(), show);
+  if (decode(IN)) show(decode(IN));
 }
 
 /* ---------- 궁합 ---------- */
 function appGunghap(root) {
   root.innerHTML = `<div class="pair-forms"><div>${formHTML('f-a', { title: '나', name: true, compact: true, button: '다음' })}</div><div>${formHTML('f-b', { title: '상대방', name: true, compact: true, button: '궁합 바로 보기' })}</div></div><div id="out"></div>`;
   const out = $('#out', root); let A = null, B = null;
-  const h = decode(location.hash, 'a'), hb = decode(location.hash, 'b');
+  const h = decode(IN, 'a'), hb = decode(IN, 'b');
   const run = () => {
     if (!A || !B) return;
     const ca = compute(A), cb = compute(B); if (ca.error) return ca; if (cb.error) return cb;
     ca.name = A.name || '나'; cb.name = B.name || '상대';
     const m = match(ca, cb, A.mbti, B.mbti);
-    history.replaceState(null, '', '#' + encode(A, 'a') + '&' + encode(B, 'b'));
+    keep(encode(A, 'a') + '&' + encode(B, 'b'));
     const card = (c, p) => `<a class="pcard" href="/ilju/${c.day.id}/" style="--c:var(--el${c.day.el})"><img src="/img/t/${c.day.id}.webp" alt="${c.day.ko}일주" width="96" height="96"><b>${esc(c.name)}</b><span>${c.day.ko}일주${p.mbti ? ' · ' + p.mbti : ''}</span><small>${c.tti.animal}띠 · ${GK[c.day.stem]}${EL[c.day.el]}</small></a>`;
     out.innerHTML = `<div class="result"><header class="match-hero"><div class="pcards">${card(ca, A)}<div class="score"><b>${m.total}</b><span>${m.grade}</span></div>${card(cb, B)}</div></header>
     ${sec('parts', '항목별 궁합', '어디가 잘 맞고 어디를 맞춰 가야 할까', `<div class="parts">${m.parts.map(p => `<div class="part"><div class="part-h"><b>${p.k}</b><em>${p.score}</em></div><div class="el-track"><i style="width:${p.score}%"></i></div><p>${esc(p.text)}</p></div>`).join('')}</div>`)}
@@ -154,7 +172,7 @@ function appGunghap(root) {
     <p class="fam-next">두 사람 이야기를 적고 대화로 묻고 싶다면 <a href="https://saju.pinda.kr/t/gunghap" data-family="saju" data-place="result" rel="noopener">AI 궁합 선생님</a>, 그 사람의 요즘 속마음이 궁금하다면 <a href="https://taro.pinda.kr/" data-family="taro" data-place="result" rel="noopener">연애 타로</a>를 열어 보세요.</p>
     <p class="disclaimer">점수는 일간·일지·띠·오행·MBTI를 정해진 규칙으로 더한 참고 지표예요. 관계의 좋고 나쁨을 단정하지 않아요. 상대방의 정보는 동의를 받고 넣어 주세요.</p>
     <div class="r-act center"><button class="btn btn-ghost" data-share>결과 공유</button></div></div>`;
-    $('[data-share]', out).onclick = () => share('우리 궁합 결과', encode({ ...A, name: '' }, 'a') + '&' + encode({ ...B, name: '' }, 'b'));
+    $('[data-share]', out).onclick = () => share('우리 궁합 결과', '/gunghap/', `${ca.day.ko}일주 × ${cb.day.ko}일주 궁합 ${m.total}점(${m.grade}), 우리 궁합도 봐 볼래?`);
     out.scrollIntoView({ behavior: 'smooth' });
     resumeIntent(() => toInput(A), () => toInput(B));
   };
@@ -195,7 +213,7 @@ function appFlow(root, kind) {
   root.innerHTML = formHTML('f-flow', { name: true, lite: kind === 'y27', button: kind === 'y27' ? '내 2027년 흐름 무료로 보기' : '내 재물 체질 무료로 보기', note: '무료 미리보기는 가입 없이 바로 나와요.' }) + '<div id="out"></div>';
   const out = $('#out', root); let cur = null;
   const show = p => {
-    const c = compute(p); if (c.error) return c; cur = p; remember(p); history.replaceState(null, '', '#' + encode(p));
+    const c = compute(p); if (c.error) return c; cur = p; remember(p); keep(encode(p));
     const yf = yearFlow(c, 2027), w = wealth(c), P = PRODUCTS[kind], plan = planById(kind);
     out.innerHTML = `<div class="result"><header class="r-hero small" style="--c:var(--el${c.day.el})"><img src="/img/t/${c.day.id}.webp" alt="${c.day.ko}일주" width="96" height="96"><div><p class="kicker">${c.name ? esc(c.name) + '님 · ' : ''}${who(c)}</p><h2>${kind === 'y27' ? `2027년의 주제는 "${yf.flow.theme}"` : w.name}</h2><p class="r-sum">${kind === 'y27' ? `정미년의 천간 정은 나에게 ${yf.flow.stemSip}, 지지 미는 ${yf.flow.brSip}이에요. ${yf.flow.themeText}.` : w.text}</p></div></header>
     ${kind === 'y27' ? sec('flow', '월별 흐름', '열두 달, 한눈에', flowChart(yf) + flowList(yf, 4, { note: '지수는 위 그래프에 다 있어요. 잠긴 건 달마다의 이유 설명이에요.', cta: `<button class="btn btn-primary" data-buy="y27">${yf.months.length - 4}개 달 풀이 ${won(plan.price)}에 열기</button>` }) + (p.gender ? '' : '<p class="note-line">성별을 비워 두셨어요. 2027 월별 지수는 일간·일지·월지로 계산해서 성별과 상관없이 같아요. 성별은 10년 단위 대운 계산에만 써요.</p>')) : sec('wealth', '재물 체질', '버는 힘, 만드는 힘, 지키는 힘, 나가는 힘', wealthCard(w) + `<p class="note-line">정재(꾸준히 들어오는 돈) ${w.jeong}자, 편재(흐르는 돈, 기회의 돈) ${w.pyeon}자가 있어요. 게이지는 십성 세력 비율이에요.</p>` + groupBars(c))}
@@ -204,7 +222,7 @@ function appFlow(root, kind) {
     ${kind === 'y27' ? `<div class="sticky-cta y27-bar" hidden><span>내 2027 ${yf.months.length - 4}개 달 해설 · ${won(plan.price)}</span><button class="btn btn-primary" data-buy="y27">열기</button><button class="bar-x" type="button" aria-label="닫기">×</button></div>` : ''}</div>`;
     out.scrollIntoView({ behavior: 'smooth' });
   };
-  bindForm($('#f-flow'), decode(location.hash) || recall(), p => { const r = show(p); if (!r) resumeIntent(() => toInput(cur)); return r; }); bindBuy(out, () => toInput(cur));
+  bindForm($('#f-flow'), decode(IN) || recall(), p => { const r = show(p); if (!r) resumeIntent(() => toInput(cur)); return r; }); bindBuy(out, () => toInput(cur));
   if (kind === 'y27') {   // 모바일: 결과 그래프를 지나면 하단 구매 바, 닫으면 이 탭에서는 다시 띄우지 않음
     const BAR = 'palja.y27bar.closed', closed = () => { try { return sessionStorage.getItem(BAR) === '1'; } catch { return false; } };
     const mq = window.matchMedia('(max-width: 640px)');
@@ -212,7 +230,7 @@ function appFlow(root, kind) {
     window.addEventListener('scroll', sync, { passive: true }); window.addEventListener('resize', sync);
     out.addEventListener('click', e => { if (e.target.closest('.bar-x')) { try { sessionStorage.setItem(BAR, '1'); } catch {} sync(); } });
   }
-  if (decode(location.hash)) { show(decode(location.hash)); resumeIntent(() => toInput(cur)); }
+  if (decode(IN)) { show(decode(IN)); resumeIntent(() => toInput(cur)); }
 }
 
 /* ---------- 홈 미니 입력 ---------- */
@@ -289,6 +307,7 @@ function appInline(root) {   // 가이드 글 중간: 생년월일만 넣고 도
   f.addEventListener('submit', e => { e.preventDefault(); const d = f.elements.date.value.replace(/\D/g, ''); location.href = `/${to}/` + (d.length === 8 ? `#b=${d}&t=x` : ''); });
 }
 function common() {
+  trackSource();
   document.addEventListener('focusin', e => { if (e.target.matches?.('input[name=date],input[name=clock]') && e.target.value) setTimeout(() => e.target.select(), 0); });
   const t = $('.nav-toggle'), n = $('.nav');
   if (t && n) t.addEventListener('click', () => { const on = n.classList.toggle('open'); t.setAttribute('aria-expanded', on); });

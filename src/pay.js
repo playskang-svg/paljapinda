@@ -73,6 +73,15 @@ export function person(raw) {
   return { input, mbti, name: clean(raw.name) };
 }
 
+// 유입 경로: 화면이 이 기기에 적어 둔 마지막 utm·referrer. 정해진 칸만 짧게 남긴다. 없으면 null(직접 방문)
+const SRC_KEYS = ['source', 'medium', 'campaign', 'term', 'content', 'ref', 'land', 'at'];
+export function source(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const o = {};
+  for (const k of SRC_KEYS) { const v = String(raw[k] ?? '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, k === 'ref' ? 300 : 100); if (v) o[k] = v; }
+  return Object.keys(o).length ? o : null;
+}
+
 export async function handlePay(req, url, c, env) {
   const p = url.pathname, m = req.method, db = env.DB;
   if (!db) return json({ error: '결제를 잠시 준비하고 있어요.' }, 503);
@@ -82,7 +91,7 @@ export async function handlePay(req, url, c, env) {
   if (m === 'POST' && p === '/api/order') {
     if (!c.secret) return json({ error: '결제를 잠시 준비하고 있어요.' }, 500);
     let body = {};
-    try { body = JSON.parse((await req.text()).slice(0, 3000)); } catch {}
+    try { body = JSON.parse((await req.text()).slice(0, 4000)); } catch {}
     const plan = planById(body?.plan);
     if (!plan) return json({ error: '상품을 다시 골라 주세요.' }, 400);
     const test = isTest(c, url);
@@ -98,7 +107,7 @@ export async function handlePay(req, url, c, env) {
     // 같은 상품·같은 입력의 결제 전 주문이 있으면 그 주문으로 결제창을 다시 연다(중복 결제 방지)
     const open = had ? (await store.byUser(did)).find(o => o.state === 'pending' && o.planId === plan.id && o.test === test && o.data.fp === fp && Date.now() - Date.parse(o.createdAt) < 86400e3) : null;
     if (open) return json(orderReply(c, open), 200, headers);
-    const order = { id: newOrderId(), planId: plan.id, state: 'pending', price: plan.price, userId: did, test, createdAt: new Date().toISOString(), data: { ...data, fp } };
+    const order = { id: newOrderId(), planId: plan.id, state: 'pending', price: plan.price, userId: did, test, createdAt: new Date().toISOString(), data: { ...data, fp, src: source(body.src) } };
     await store.save(order);
     return json(orderReply(c, order), 201, headers);
   }

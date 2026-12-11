@@ -18,7 +18,9 @@ export const FAMILY = [
 ];
 export const fam = (to, href, text, place = 'body') => `<a href="${href}" data-family="${to}" data-place="${place}" rel="noopener">${text}</a>`;
 const ANALYTICS = `<script async src="https://www.googletagmanager.com/gtag/js?id=G-V0SNJ0D0Y9"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-V0SNJ0D0Y9');gtag('config','G-28GVTGP3JM');</script><script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zc1l5z2vah");</script>`;
-const FAMILY_TRACK = `<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-family]');if(a&&window.gtag)gtag('event','family_click',{to:a.dataset.family,from:'palja',placement:a.dataset.place||'body',transport_type:'beacon'})});</script>`;
+// 예전 공유 링크(#b=19900515&...)의 생년월일을 분석 도구가 읽기 전에 주소창에서 빼고, 화면 스크립트에는 window.PALJA_IN 으로 넘긴다
+const HASH_IN = `<script>(function(){var h=location.hash;if(/(^#|&)[ab]?b=\\d{8}/.test(h)){window.PALJA_IN=h.slice(1);history.replaceState(null,'',location.pathname+location.search)}})()</script>`;
+const FAMILY_TRACK =`<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-family]');if(a&&window.gtag)gtag('event','family_click',{to:a.dataset.family,from:'palja',placement:a.dataset.place||'body',transport_type:'beacon'})});</script>`;
 const familyBlock = () => `<div class="family"><h4>핀다 운세 패밀리</h4><ul>${FAMILY.map(([id, href, name, role]) => id === 'palja' ? `<li class="on"><b>${name}</b><span>${role}</span></li>` : `<li><a href="${href}" data-family="${id}" data-place="footer" rel="noopener"><b>${name}</b><span>${role}</span></a></li>`).join('')}</ul></div>`;
 
 export const crumbs = list => ({ html: `<nav class="crumb wrap" aria-label="현재 위치">${list.map((c, i) => i < list.length - 1 ? `<a href="${c[0]}">${esc(c[1])}</a> › ` : `<span>${esc(c[1])}</span>`).join('')}</nav>`,
@@ -34,6 +36,7 @@ export function page({ path, title, desc, body, og = '/og/default.jpg', jsonld =
 <meta charset="utf-8">
 <meta name="naver-site-verification" content="7e6759c40cb9bd9c423c82c87921f03a0422e747">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+${HASH_IN}
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 ${noindex ? '<meta name="robots" content="noindex,follow">' : `<link rel="canonical" href="${url}">\n<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">`}
