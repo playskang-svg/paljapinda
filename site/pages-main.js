@@ -119,8 +119,9 @@ export function home(ctx) {
   <p class="sub" style="margin:10px auto 22px">타고난 대로 살라는 말이 아니에요. 알고 쓰자는 말이에요.</p>
   <a class="btn btn-primary" href="/saju/">무료로 내 사용설명서 보기</a>
 </div></section>`;
-  return page({ path: '/', title: '팔자핀다 | 무료 사주 × MBTI 사용설명서, 가입 없이 바로', desc: BRAND.desc, body,
-    jsonld: [{ '@context': 'https://schema.org', '@graph': [{ '@type': 'WebSite', '@id': abs('/#site'), url: abs('/'), name: BRAND.name, alternateName: ['팔자핀다 사주', 'palja.pinda.kr'], description: BRAND.desc, inLanguage: 'ko', publisher: { '@id': abs('/#org') } }, ORG] }, faqLd(faqs)] });
+  const homeDesc = '사주와 MBTI로 읽는 나 사용설명서, 팔자핀다예요. 생년월일만 넣으면 천문연 절기 기준 만세력, 오행, 대운, 2027년 흐름과 MBTI 조합 풀이까지 가입 없이 무료로 보여 드려요.';
+  return page({ path: '/', title: '팔자핀다 | 무료 사주 × MBTI 사용설명서, 가입 없이 바로', desc: homeDesc, body,
+    jsonld: [{ '@context': 'https://schema.org', '@graph': [{ '@type': 'WebSite', '@id': abs('/#site'), url: abs('/'), name: BRAND.name, alternateName: ['팔자핀다 사주', 'palja.pinda.kr'], description: homeDesc, inLanguage: 'ko', publisher: { '@id': abs('/#org') } }, ORG] }, faqLd(faqs)] });
 }
 
 const toolPage = ({ path, title, desc, h1, lead, appName, name, sections, faqs, extraLd = [], kicker = '무료 도구', data = false }) => {
@@ -134,7 +135,7 @@ const toolPage = ({ path, title, desc, h1, lead, appName, name, sections, faqs, 
 };
 
 export const saju = () => toolPage({ path: '/saju/', name: '무료 사주 × MBTI', appName: 'saju', data: true,
-  title: '무료 사주풀이 × MBTI | 생년월일만 넣으면 바로 보는 사용설명서', desc: '가입과 이메일 없이 생년월일만 넣으면 만세력, 오행, 십성, 대운, 2027년 흐름과 MBTI 조합 풀이가 바로 나오는 무료 사주예요.',
+  title: '무료 사주풀이 × MBTI | 생년월일만 넣으면 바로 보는 사용설명서', desc: '가입과 이메일 없이 생년월일만 넣으면 천문연 절기 기준 만세력, 오행, 십성, 대운, 2027년 흐름과 일간×MBTI 160가지 조합 풀이가 바로 나오는 무료 사주예요.',
   h1: '무료 사주 × MBTI 사용설명서', lead: '왜 나는 항상 이럴까. 타고난 여덟 글자와 지금의 MBTI를 겹쳐 읽어 드려요. 입력하면 이 화면에서 바로 결과가 나와요.',
   sections: `<h2 id="what">무료 결과에 들어 있는 것</h2>
 <ul><li><strong>만세력</strong>: 연·월·일·시 네 기둥, 십성, 지장간, 12운성</li><li><strong>오행 균형</strong>: 글자 수와 세력 비율, 신강·신약 참고 지표</li><li><strong>사주 × MBTI</strong>: 일간과 유형을 맞춘 조합 풀이, 타고난 기운과 실제 MBTI 비교</li><li><strong>일주 사용설명서</strong>: 작동 방식, 과열 신호, 충전법, 일·관계·돈</li><li><strong>대운</strong>: 10년 단위 흐름과 지금 위치</li><li><strong>2027 정미년</strong>: 내 사주로 본 열두 달 지수와 올해 주제</li><li><strong>재물 체질</strong>: 버는 힘, 만드는 힘, 지키는 힘, 나가는 힘</li></ul>
@@ -171,7 +172,7 @@ export const manse = () => toolPage({ path: '/manse/', name: '무료 만세력',
   faqs: [FAQ[2], FAQ[10], FAQ[11], FAQ[1]] });
 
 export const gunghap = () => toolPage({ path: '/gunghap/', name: '무료 궁합', appName: 'gunghap',
-  title: '무료 궁합 | 두 사람의 사주와 MBTI로 바로 보는 궁합 점수', desc: '두 사람의 생년월일을 넣으면 일간, 일지, 띠, 오행 보완, MBTI 소통 방식까지 항목별 궁합을 가입 없이 바로 보여 드려요.',
+  title: '무료 궁합 | 두 사람의 사주와 MBTI로 바로 보는 궁합 점수', desc: '두 사람의 생년월일을 넣으면 일간, 일지, 띠, 오행 보완, MBTI 소통 방식까지 항목별 궁합 점수와 대화 조율 포인트를 가입 없이 무료로 바로 보여 드려요.',
   h1: '무료 궁합, 사주와 MBTI를 함께', lead: '띠만 보는 궁합은 여덟 글자 중 한 글자만 보는 셈이에요. 두 사람의 일주와 오행, MBTI 소통 방식까지 항목별로 나눠 보여 드려요.',
   sections: `<h2>궁합 점수는 이렇게 계산해요</h2>
 <div class="tbl-wrap"><table><thead><tr><th>항목</th><th>보는 것</th><th>비중</th></tr></thead><tbody>
@@ -187,7 +188,7 @@ export const gunghap = () => toolPage({ path: '/gunghap/', name: '무료 궁합'
   extraLd: [productLd('pair', '/gunghap/')] });
 
 export const tti = () => toolPage({ path: '/tti/', name: '내 띠 계산기', appName: 'tti',
-  title: '내 띠 계산기 | 1~2월생 띠, 입춘 기준으로 정확히 확인', desc: '띠는 설날이 아니라 입춘에 바뀌어요. 생년월일을 넣으면 그해 입춘 시각과 함께 사주 기준 띠, 설날 기준 띠를 한 번에 비교해 드려요.',
+  title: '내 띠 계산기 | 1~2월생 띠, 입춘 기준으로 정확히 확인', desc: '사주에서 띠는 설날이 아니라 입춘 시각에 바뀌어요. 생년월일을 넣으면 그해 입춘 시각과 함께 사주 기준 띠, 설날 기준 띠를 한눈에 무료로 비교해 드려요.',
   h1: '내 띠 계산기', lead: '1월이나 2월 초에 태어났다면 띠가 헷갈리기 쉬워요. 그해 입춘 시각을 기준으로 사주에서 쓰는 띠를 바로 확인해 드려요.',
   sections: `<h2>띠는 언제 바뀔까요</h2>
 <p>달력은 1월 1일에, 음력은 설날에 해가 바뀌지만 사주 명리에서는 <strong>입춘</strong>에 해가 바뀌어요. 입춘은 해마다 2월 3일에서 5일 사이에 들고, 시각까지 정해져 있어요. 2027년 입춘은 2월 4일 10시 46분이에요. 이 시각 전에 태어난 아이는 사주로는 말띠, 이후에 태어나면 양띠예요.</p>
@@ -209,7 +210,7 @@ const landing = ({ id, path, name, appName, title, desc, h1, lead, sections, faq
 };
 
 export const y2027 = () => landing({ id: 'y27', path: '/2027/', name: '2027 정미년 운세', appName: 'y27',
-  title: '2027 신년운세 | 내 사주로 보는 정미년 월별 흐름 무료', desc: '2027년 정미년, 띠가 아니라 내 사주로 보는 열두 달 흐름을 무료로 바로 확인하세요. 밀어도 좋은 달과 쉬어 갈 달, 올해의 주제까지.',
+  title: '2027 신년운세 | 내 사주로 보는 정미년 월별 흐름 무료', desc: '2027년 정미년(丁未年), 띠가 아니라 내 사주 일간과 일지로 보는 열두 달 흐름 지수를 무료로 바로 확인하세요. 밀어도 좋은 달과 쉬어 갈 달, 올해의 주제까지 정리했어요.',
   h1: '2027 정미년, 내 사주로 보는 열두 달', lead: '띠별 운세는 열두 명 중 한 명의 이야기예요. 내 일간과 일지가 2027년의 달마다 어떻게 만나는지, 무료로 바로 보여 드려요.',
   sections: `<h2>2027년은 어떤 해인가요</h2>
 <p>2027년은 <strong>정미년(丁未年)</strong>, 붉은 양의 해예요. 천간 정(丁)은 촛불 같은 음의 불이고, 지지 미(未)는 여름 끝의 마른 흙이에요. 사주에서는 2027년 2월 4일 10시 46분 입춘부터 정미년이 시작돼요.</p>
@@ -221,7 +222,7 @@ export const y2027 = () => landing({ id: 'y27', path: '/2027/', name: '2027 정�
   faqs: [{ q: '띠별 운세와 무엇이 다른가요?', a: '띠는 태어난 해의 지지 한 글자만 봐요. 팔자핀다의 2027 흐름은 나를 뜻하는 일간과 일지, 월지까지 써서 달마다 계산해요. 같은 띠라도 결과가 다르게 나와요.' }, { q: '무료 미리보기에는 무엇이 나오나요?', a: '올해의 주제, 열두 달 지수 그래프, 밀어도 좋은 달과 쉬어 갈 달 표시, 앞쪽 넉 달의 한 줄 풀이가 나와요. 심화 리포트는 열두 달 전체를 달마다 한 문단씩, 일·돈·관계·건강으로 나눠 12장으로 풀어요.' }, { q: '지수가 낮은 달은 나쁜 달인가요?', a: '아니요. 낮은 달은 새로 벌이기보다 정리하고 쉬기에 맞는 달이라는 뜻이에요. 결과를 보장하거나 겁주려는 지표가 아니에요.' }, FAQ[7], FAQ[9]] });
 
 export const wealthPage = () => landing({ id: 'money', path: '/wealth/', name: '재물 체질', appName: 'wealth',
-  title: '사주 재물운 | 내 재물 체질 무료로 보기, 돈이 새는 구멍까지', desc: '사주의 재성, 식상, 비겁으로 내 재물 체질을 무료로 바로 확인하세요. 버는 힘, 만드는 힘, 지키는 힘, 나가는 힘을 게이지로 보여 드려요.',
+  title: '사주 재물운 | 내 재물 체질 무료로 보기, 돈이 새는 구멍까지', desc: '사주의 재성, 식상, 관성, 인성, 비겁 분포로 내 재물 체질을 무료로 바로 확인하세요. 버는 힘, 만드는 힘, 지키는 힘, 나가는 힘을 네 가지 게이지로 보여 드려요.',
   h1: '내 돈 체질, 사주로 먼저 확인해요', lead: '연봉은 올랐는데 통장은 그대로라면, 버는 힘보다 나가는 길을 봐야 할 수도 있어요. 사주가 말하는 내 재물 체질을 무료로 보여 드려요.',
   sections: `<h2>재물 체질은 무엇으로 보나요</h2>
 <p>사주에서 돈은 <strong>재성</strong>(내가 다스리는 기운)으로 봐요. 꾸준히 들어오는 돈인 정재와 흐르는 돈인 편재로 나뉘어요. 하지만 재성만 보면 반쪽이에요. 재능으로 돈을 만드는 <strong>식상</strong>, 돈을 지키는 <strong>관성과 인성</strong>, 사람에게 나가는 <strong>비겁</strong>까지 함께 봐야 해요.</p>
@@ -247,14 +248,14 @@ export function pricing() {
 
 export function faqPage() {
   const cr = crumbs([['/', '홈'], ['/faq/', '자주 묻는 질문']]);
-  return page({ path: '/faq/', title: '자주 묻는 질문 | 팔자핀다', desc: '팔자핀다 무료 사주와 심화 리포트에 대해 자주 묻는 질문이에요. 계산 기준, 태어난 시간, 야자시, 결제와 환불, 개인정보까지 답해 드려요.',
+  return page({ path: '/faq/', title: '자주 묻는 질문 | 팔자핀다', desc: '팔자핀다 무료 사주와 심화 리포트에 대해 자주 묻는 질문 모음이에요. 만세력 계산 기준, 태어난 시간, 야자시, 결제와 환불, 개인정보 처리까지 자세히 답해 드려요.',
     body: `${cr.html}<section class="page-head"><div class="narrow"><p class="kicker">FAQ</p><h1>자주 묻는 질문</h1><p class="lead">계산 기준부터 결제, 환불, 개인정보까지. 더 궁금한 점은 하단 문의처로 보내 주세요.</p></div></section>
 <section class="blk"><div class="narrow">${faqHtml(FAQ, 2)}</div></section>`, jsonld: [cr.ld, faqLd(FAQ)] });
 }
 
 export function about() {
   const cr = crumbs([['/', '홈'], ['/about/', '소개와 계산 기준']]);
-  return page({ path: '/about/', title: '소개와 계산 기준 | 팔자핀다는 이렇게 계산하고 풀어요', desc: '팔자핀다가 만세력을 계산하는 기준(천문연 절기 시각, 서머타임, 음력 변환)과 풀이를 만드는 방식, AI를 쓰는 범위, 한계를 공개해요.',
+  return page({ path: '/about/', title: '소개와 계산 기준 | 팔자핀다는 이렇게 계산하고 풀어요', desc: '팔자핀다가 만세력을 계산하는 기준(한국천문연구원 절기 시각, 서머타임, 음력 변환)과 사주×MBTI 풀이를 만드는 방식, AI를 쓰는 범위와 한계를 투명하게 공개해요.',
     body: `${cr.html}<section class="page-head"><div class="narrow"><p class="kicker">소개</p><h1>팔자, 알고 쓰면 핀다</h1><p class="lead">팔자핀다는 운명을 맞히는 곳이 아니에요. 타고난 재료를 알고, 지금의 나에 맞게 쓰도록 돕는 사용설명서예요.</p></div></section>
 <section class="blk"><div class="narrow prose">
 <h2>우리가 하려는 일</h2>
@@ -276,8 +277,8 @@ const REFUND = `<p>심화 리포트는 결제 즉시 작성이 시작되는 디�
 <h2>전액 환불되는 경우</h2><p>결제 후 리포트의 어느 장도 작성되지 않은 상태(리포트 화면을 열지 않은 경우)라면 결제일로부터 7일 이내 전액 환불해요.<br>서비스 오류로 리포트가 열리지 않거나 장이 작성되지 않아 이용하지 못한 경우 전액 환불해요.<br>같은 주문이 두 번 결제된 경우 중복된 결제를 전액 환불해요.</p>
 <h2>환불이 제한되는 경우</h2><p>리포트 작성이 시작되어 한 장이라도 제공된 뒤에는 디지털 콘텐츠의 특성상 단순 변심에 의한 환불이 제한돼요. 결제 전에 무료 결과, 리포트 목차, 샘플 리포트로 내용을 확인할 수 있어요.<br>생년월일을 잘못 입력해 결제한 경우에는 문의처로 알려 주세요. 올바른 정보로 다시 열 수 있게 도와 드려요.</p>
 <h2>환불 방법</h2><p>${BRAND.biz.email} 또는 카카오톡 ${BRAND.biz.kakao}로 결제 일시와 결제 수단을 알려 주세요. 접수일로부터 3영업일 이내에 처리해요. 환불되면 해당 리포트는 열리지 않아요.</p>`;
-export const refund = () => legal('/refund/', '환불 안내', '팔자핀다 심화 리포트의 환불 기준과 방법이에요.', REFUND);
-export const terms = () => legal('/terms/', '이용약관', '팔자핀다 서비스 이용약관이에요.', `
+export const refund = () => legal('/refund/', '환불 안내', '팔자핀다 유료 심화 리포트의 환불 기준과 신청 방법 안내예요. 작성 시작 전 7일 이내 전액 환불, 시스템 오류 환불 및 중복 결제 처리 절차를 자세히 안내합니다.', REFUND);
+export const terms = () => legal('/terms/', '이용약관', '팔자핀다 서비스 이용약관입니다. 무료 사주·만세력·궁합 도구와 유료 심화 리포트의 이용 조건, 결제와 환불, 지식재산권 및 책임의 한계를 안내합니다.', `
 <h2>제1조 (목적)</h2><p>이 약관은 ${BRAND.biz.name}(이하 "회사")가 제공하는 팔자핀다 서비스(${BRAND.origin}, 이하 "서비스")의 이용 조건과 절차, 회사와 이용자의 권리·의무 및 책임 사항을 정하는 것을 목적으로 합니다.</p>
 <h2>제2조 (정의)</h2><p><strong>서비스</strong>: 회사가 제공하는 사주·MBTI 관련 무료 도구, 콘텐츠, 유료 심화 리포트를 말합니다.<br><strong>이용자</strong>: 이 약관에 따라 서비스를 이용하는 사람을 말합니다. 서비스는 회원 가입 없이 이용합니다.<br><strong>심화 리포트</strong>: 이용자가 입력한 정보로 계산한 값을 근거로 AI가 작성해 제공하는 유료 디지털 콘텐츠를 말합니다.</p>
 <h2>제3조 (약관의 효력과 변경)</h2><p>이 약관은 서비스 화면에 게시함으로써 효력이 발생합니다. 회사는 관련 법령을 위반하지 않는 범위에서 약관을 변경할 수 있으며, 변경 시 적용일과 변경 사유를 적용일 7일 전부터 서비스 화면에 공지합니다. 이용자에게 불리한 변경은 30일 전에 공지합니다.</p>
@@ -289,7 +290,7 @@ export const terms = () => legal('/terms/', '이용약관', '팔자핀다 서비
 <h2>제9조 (지식재산권)</h2><p>서비스의 콘텐츠, 디자인, 캐릭터 그림, 프로그램에 대한 권리는 회사에 있습니다. 이용자는 자신의 결과와 리포트를 개인적인 용도로 저장하고 공유할 수 있습니다.</p>
 <h2>제10조 (분쟁 해결)</h2><p>서비스 이용과 관련한 분쟁은 대한민국 법을 따르며, 회사와 이용자는 분쟁을 원만히 해결하기 위해 성실히 협의합니다. 협의가 이루어지지 않으면 민사소송법상 관할 법원에 소를 제기할 수 있습니다.</p>
 <h2>사업자 정보</h2><p>상호 ${BRAND.biz.name} · 대표 ${BRAND.biz.ceo} · 사업자등록번호 ${BRAND.biz.regNo}<br>주소 ${BRAND.biz.address}<br>문의 ${BRAND.biz.email} · 카카오톡 ${BRAND.biz.kakao}</p>`);
-export const privacy = () => legal('/privacy/', '개인정보처리방침', '팔자핀다가 어떤 정보를 어떻게 다루는지 안내해요.', `
+export const privacy = () => legal('/privacy/', '개인정보처리방침', '팔자핀다 개인정보처리방침입니다. 무료 도구의 브라우저 내 계산(서버 비저장) 원칙과 심화 리포트 결제 시 수집 항목, 이용 목적, 보관 기간 및 삭제 권리를 안내합니다.', `
 <h2>1. 무료 도구는 서버에 정보를 보내지 않아요</h2><p>무료 사주, 만세력, 궁합, 띠 계산, 2027 흐름, 재물 체질은 이용자의 기기(브라우저) 안에서 계산합니다. 입력한 생년월일, 태어난 시간, 성별, MBTI는 서버로 전송되지 않으며, 다시 입력하지 않도록 브라우저 저장소에만 기억됩니다. 브라우저 기록을 지우면 함께 지워집니다.</p>
 <h2>2. 심화 리포트를 살 때 수집하는 정보</h2><p><strong>수집 항목</strong>: 생년월일, 태어난 시간(입력한 경우), 음력 여부, 성별, MBTI, 이름 또는 별명(입력한 경우), 고민 한 줄(입력한 경우), 궁합 리포트의 경우 상대방의 같은 항목, 결제 관련 정보(주문번호, 결제 금액, 결제 수단 종류, 결제 상태), 유입 경로(광고·링크의 캠페인 표시값, 들어오기 전 사이트 주소, 처음 연 페이지).<br><strong>이용 목적</strong>: 리포트 작성과 재열람 제공, 결제 확인과 환불 처리, 문의 응대, 유입 경로별 주문 통계.<br><strong>보유 기간</strong>: 서비스를 운영하는 동안 리포트 재열람을 위해 보관하며, 이용자가 삭제를 요청하면 지체 없이 삭제합니다. 전자상거래법에 따른 결제 기록은 5년간 보관합니다.<br>카드번호 등 결제 수단의 상세 정보와 휴대전화 번호는 회사가 저장하지 않습니다.</p>
 <h2>3. 처리 위탁과 국외 이전</h2><p><strong>결제</strong>: 페이앱(주식회사 유디아이디)에 결제 처리를 위탁합니다.<br><strong>호스팅과 데이터 저장</strong>: Cloudflare, Inc.의 서버를 이용합니다.<br><strong>리포트 작성(AI)</strong>: Anthropic, PBC의 AI 모델에 리포트 작성을 맡깁니다. 이때 전달되는 것은 사주 간지와 계산값, 성별, 나이대, MBTI, 별명, 고민 한 줄이며 생년월일 숫자는 전달하지 않습니다.</p>
@@ -304,7 +305,7 @@ export function samplePage(ctx) {
   const vis = { me: manseTable(c) + elementBars(c), y27: flowChart(yf), money: wealthCard(w) };
   const full = s?.products?.length ? s.products.map(p => `<section class="rp-prod"><h2>${p.title}</h2><p class="rp-lead">${p.lead}</p><div class="rp-vis">${vis[p.id] || ''}</div>${p.sections.map((x, i) => x.body ? `<section class="rp-sec"><p class="kicker">${i + 1} / ${p.sections.length}</p><h3>${x.title}</h3><div class="rp-body">${md(x.body)}</div></section>` : `<section class="rp-sec"><p class="kicker">${i + 1} / ${p.sections.length}</p><h3>${x.title}</h3><p class="hint">샘플에서는 제목만 보여 드려요. 실제 리포트에서는 이 장도 1,800자 이상으로 작성돼요.</p></section>`).join('')}</section>`).join('')
     : `<section class="rp-prod"><h2>${PRODUCTS.me.title}</h2><div class="rp-vis">${vis.me}</div><p class="hint">샘플 본문을 준비하고 있어요. 목차는 아래와 같아요.</p><ol>${PRODUCTS.me.sections.map(x => `<li>${x[0]}</li>`).join('')}</ol></section>`;
-  return page({ path: '/sample/', title: '샘플 리포트 | 팔자핀다 심화 리포트 실제 본문 공개', desc: '1990년 5월 15일생 INFP 여성(경진일주)의 팔자 사용설명서 심화 리포트 실제 본문이에요. 결제 전에 분량과 문체를 직접 확인하세요.',
+  return page({ path: '/sample/', title: '샘플 리포트 | 팔자핀다 심화 리포트 실제 본문 공개', desc: '1990년 5월 15일생 INFP 여성(경진일주)의 팔자 사용설명서 심화 리포트 실제 본문이에요. 결제 전에 리포트 분량과 만세력 시각화, 문체를 미리 직접 확인해 보세요.',
     body: `${cr.html}<article class="report" style="padding:0 20px"><header class="rp-head"><p class="kicker">샘플 리포트</p><h1>경진일주 × INFP의 팔자 사용설명서</h1><p>1990년 5월 15일 14시 30분 출생 여성을 가정한 실제 리포트예요. 꾸미거나 고치지 않고 생성된 그대로 실었어요.</p><div class="r-act"><a class="btn btn-primary" href="/saju/">내 무료 결과 먼저 보기</a><a class="btn btn-ghost" href="/pricing/">가격 보기</a></div></header>${full}
 <div class="cta-box"><h2>내 사주로 쓰면 전혀 다른 글이 나와요</h2><p>무료 결과를 먼저 보고, 더 깊이 읽고 싶을 때 여세요.</p><a class="btn btn-primary" href="/saju/">무료로 시작하기</a></div></article>`, jsonld: [cr.ld] });
 }

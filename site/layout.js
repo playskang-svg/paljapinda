@@ -21,7 +21,7 @@ const ANALYTICS = `<script async src="https://www.googletagmanager.com/gtag/js?i
 // 예전 공유 링크(#b=19900515&...)의 생년월일을 분석 도구가 읽기 전에 주소창에서 빼고, 화면 스크립트에는 window.PALJA_IN 으로 넘긴다
 const HASH_IN = `<script>(function(){var h=location.hash;if(/(^#|&)[ab]?b=\\d{8}/.test(h)){window.PALJA_IN=h.slice(1);history.replaceState(null,'',location.pathname+location.search)}})()</script>`;
 const FAMILY_TRACK =`<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-family]');if(a&&window.gtag)gtag('event','family_click',{to:a.dataset.family,from:'palja',placement:a.dataset.place||'body',transport_type:'beacon'})});</script>`;
-const familyBlock = () => `<div class="family"><h4>핀다 운세 패밀리</h4><ul>${FAMILY.map(([id, href, name, role]) => id === 'palja' ? `<li class="on"><b>${name}</b><span>${role}</span></li>` : `<li><a href="${href}" data-family="${id}" data-place="footer" rel="noopener"><b>${name}</b><span>${role}</span></a></li>`).join('')}</ul></div>`;
+const familyBlock = () => `<div class="family"><h4>핀다 운세 패밀리</h4><ul>${FAMILY.map(([id, href, name, role]) => id === 'palja' ? `<li class="on"><a href="${href}" aria-current="page"><b>${name}</b><span>${role}</span></a></li>` : `<li><a href="${href}" data-family="${id}" data-place="footer" rel="noopener"><b>${name}</b><span>${role}</span></a></li>`).join('')}</ul></div>`;
 
 export const crumbs = list => ({ html: `<nav class="crumb wrap" aria-label="현재 위치">${list.map((c, i) => i < list.length - 1 ? `<a href="${c[0]}">${esc(c[1])}</a> › ` : `<span>${esc(c[1])}</span>`).join('')}</nav>`,
   ld: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c[1], item: abs(c[0]) })) } });

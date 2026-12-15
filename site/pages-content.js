@@ -49,7 +49,7 @@ export function iljuIndex(ctx) {
 <section style="padding:10px 0"><div class="narrow"><div data-app="inline" data-to="saju" data-title="내 일주는 무엇일까요?" data-button="내 일주 찾기"></div></div></section>
 <section class="blk"><div class="wrap">${groups.map(g => `<h2 style="font-size:24px;margin:28px 0 12px">${g.k}${GAN[g.s]} 일간 <small style="font:600 14.5px var(--sans);color:var(--mute)">${g.s % 2 ? '음' : '양'}${EL[ST_EL[g.s]]} · ${STEM_IMG[g.s]}</small></h2><div class="ilju-grid">${g.list.map(c => `<a href="/ilju/${c.id}/"><img src="/img/t/${c.id}.webp" alt="${c.ko}일주 캐릭터" width="96" height="96" loading="lazy">${c.ko}일주<small>${c.ganji} · ${c.animal}</small></a>`).join('')}</div>`).join('')}</div></section>
 <section class="blk soft"><div class="narrow prose"><h2>일주란 무엇인가요</h2><p>사주는 연주, 월주, 일주, 시주 네 기둥으로 이루어져요. 그중 일주는 나 자신과 가장 가까운 자리를 뜻해요. 열 개의 천간과 열두 개의 지지가 짝을 이뤄 60가지가 나오고, 60일마다 한 번씩 돌아와요.</p><p>일주만으로 사람을 다 알 수는 없어요. 태어난 달(월지)과 나머지 글자, MBTI 같은 지금의 선택이 더해져야 해요. 그래서 일주 풀이 끝마다 MBTI별 차이를 함께 정리했어요. 자세한 설명은 <a href="/guide/ilju-ran/">일주란 무엇인가</a>에 있어요.</p></div></section>`;
-  return page({ path: '/ilju/', title: '60갑자 일주 사전 | 일주별 성격, 궁합, MBTI별 차이', desc: '갑자일주부터 계해일주까지 60갑자 일주의 성격, 사용설명서, 잘 맞는 일주, 2027년 흐름, MBTI별 차이를 캐릭터와 함께 정리했어요.', body,
+  return page({ path: '/ilju/', title: '60갑자 일주 사전 | 일주별 성격, 궁합, MBTI별 차이', desc: '갑자일주부터 계해일주까지 60갑자 일주의 사주 원국 구조, 성격, 사용설명서, 잘 맞는 일주, 2027년 흐름과 MBTI별 차이를 캐릭터와 함께 한눈에 정리했어요.', body,
     jsonld: [cr.ld, { '@context': 'https://schema.org', '@type': 'ItemList', name: '60갑자 일주', numberOfItems: 60, itemListElement: ctx.ilju.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: `${c.ko}일주`, url: abs(`/ilju/${c.id}/`) })) }] });
 }
 
@@ -137,7 +137,7 @@ export const articleCard = a => `<a class="a-card" href="/guide/${a.slug}/">${a.
 export function guideIndex(ctx) {
   const cr = crumbs([['/', '홈'], ['/guide/', '가이드']]);
   const cats = [...new Set(ctx.articles.map(a => a.category))];
-  return page({ path: '/guide/', title: '사주 가이드 | 2027 신년운세, 만세력 보는 법, 사주와 MBTI', desc: `2027 정미년 띠별 운세부터 만세력 보는 법, 십성, 대운, 사주와 MBTI까지. 팔자핀다 가이드 글 ${ctx.articles.length}편을 주제별로 모았어요.`,
+  return page({ path: '/guide/', title: '사주 가이드 | 2027 신년운세, 만세력 보는 법, 사주와 MBTI', desc: `2027 정미년 12띠별 신년운세부터 삼재, 만세력 보는 법, 십성, 대운, 사주와 MBTI 차이까지. 팔자핀다 사주 가이드 글 ${ctx.articles.length}편을 주제별로 알기 쉽게 모았어요.`,
     body: `${cr.html}<section class="page-head"><div class="narrow"><p class="kicker">가이드</p><h1>쉬운 말로 읽는 사주 가이드</h1><p class="lead">2027 신년운세부터 만세력 보는 법까지. 절기 시각 같은 사실은 계산값과 대조해서 써요.</p></div></section>
 <section class="blk"><div class="wrap">${cats.map(cat => `<h2 style="font-size:26px;margin:30px 0 14px" id="${encodeURIComponent(cat)}">${esc(cat)}</h2><div class="a-list">${ctx.articles.filter(a => a.category === cat).map(articleCard).join('')}</div>`).join('')}</div></section>`,
     jsonld: [cr.ld, { '@context': 'https://schema.org', '@type': 'CollectionPage', name: '팔자핀다 가이드', url: abs('/guide/'), hasPart: ctx.articles.map(a => ({ '@type': 'Article', headline: a.title, url: abs(`/guide/${a.slug}/`) })) }] });
