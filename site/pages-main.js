@@ -250,7 +250,7 @@ export function faqPage() {
   const cr = crumbs([['/', '홈'], ['/faq/', '자주 묻는 질문']]);
   return page({ path: '/faq/', title: '자주 묻는 질문 | 팔자핀다', desc: '팔자핀다 무료 사주와 심화 리포트에 대해 자주 묻는 질문 모음이에요. 만세력 계산 기준, 태어난 시간, 야자시, 결제와 환불, 개인정보 처리까지 자세히 답해 드려요.',
     body: `${cr.html}<section class="page-head"><div class="narrow"><p class="kicker">FAQ</p><h1>자주 묻는 질문</h1><p class="lead">계산 기준부터 결제, 환불, 개인정보까지. 더 궁금한 점은 하단 문의처로 보내 주세요.</p></div></section>
-<section class="blk"><div class="narrow">${faqHtml(FAQ, 2)}</div></section>`, jsonld: [cr.ld, faqLd(FAQ)] });
+<section class="blk"><div class="narrow"><h2>계산 기준·결제·개인정보 질문과 답</h2>${faqHtml(FAQ, 2)}</div></section>`, jsonld: [cr.ld, faqLd(FAQ)] });
 }
 
 export function about() {

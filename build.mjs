@@ -7,6 +7,7 @@ import { characters } from './src/ilju/data.js';
 import { MBTI_TYPES } from './src/core/saju.js';
 import * as M from './site/pages-main.js';
 import * as C from './site/pages-content.js';
+import { lastmodStore } from './tools/lastmod.mjs';
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const P = (...a) => path.join(ROOT, ...a);
@@ -38,10 +39,14 @@ fs.writeFileSync(P('public/js/data.js'), 'window.PALJA_DATA=' + JSON.stringify(d
 
 // 3) 페이지
 const out = [];   // [경로, lastmod, priority]
-const write = (urlPath, html, { index = true, lastmod = TODAY, pr = 0.6 } = {}) => {
+const LM = lastmodStore(P('lastmod.json'), TODAY);
+const write = (urlPath, html, { index = true, lastmod, pr = 0.6 } = {}) => {
   const file = urlPath.endsWith('/') ? P('public', urlPath, 'index.html') : P('public', urlPath);
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, html.replaceAll('__V__', V));
+  html = html.replaceAll('__V__', V);
+  // 가이드 글은 글에 적힌 수정일, 나머지는 내용이 실제로 바뀐 날
+  if (index && !lastmod) ({ mod: lastmod, html } = LM.stamp(urlPath, html));
+  fs.writeFileSync(file, html);
   if (index) out.push([urlPath, lastmod, pr]);
 };
 write('/', M.home(ctx), { pr: 1 });
@@ -56,6 +61,8 @@ write('/mbti/', C.mbtiIndex(ctx), { pr: 0.8 });
 for (const t of MBTI_TYPES) write(`/mbti/${t.toLowerCase()}/`, C.mbtiPage(t, ctx), { pr: 0.7 });
 write('/guide/', C.guideIndex(ctx), { pr: 0.8 });
 for (const a of articles) write(`/guide/${a.slug}/`, C.guidePage(a, ctx), { lastmod: a.updated || a.date, pr: 0.7 });
+
+LM.save();
 
 // 4) 검색·AI 안내 파일
 const abs = p => BRAND.origin + p;
